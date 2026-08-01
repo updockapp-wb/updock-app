@@ -1,23 +1,22 @@
-Objet suggéré : Merci pour tes {{nb_spots_perso}} spots sur Updock 🙌
+Objet suggéré : Tes {{nb_spots_perso}} spots sur Updock
 
 Placeholders attendus (remplacés par email-campaigns/generate.mjs) :
   {{prenom}}, {{nb_spots_perso}}, {{liste_spots}}, {{bloc_sans_photo}},
   {{nb_spots_sans_photo}}, {{app_store_url}}, {{play_store_url}}
 ---
 
-Salut {{prenom}} 👋
+Bonjour {{prenom}},
 
-On vient de passer le cap des 100 spots sur Updock, et on tenait à te remercier personnellement : tu as ajouté {{nb_spots_perso}} spot(s) à la carte. C'est grâce à des riders comme toi que la communauté grandit 🌊
+La carte Updock vient de passer le cap des 100 spots. Tu as contribué avec {{nb_spots_perso}} spot(s) :
 
 Tes spots :
 {{liste_spots}}
 {{bloc_sans_photo}}
---- Une petite note pour Updock ? ⭐️ ---
+--- Tu apprécies l'application ? ---
 
-Un avis sur les stores aide énormément notre petite équipe à faire découvrir l'app à d'autres riders.
+Une note sur l'App Store ou le Play Store aide à faire connaître Updock à d'autres riders.
 
   Noter sur l'App Store : {{app_store_url}}
   Noter sur Google Play : {{play_store_url}}
 
-À très vite sur l'eau 🌊
 L'équipe Updock

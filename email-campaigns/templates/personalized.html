@@ -1,5 +1,5 @@
 <!--
-  Objet suggéré : "Merci pour tes {{nb_spots_perso}} spots sur Updock 🙌"
+  Objet suggéré : "Tes {{nb_spots_perso}} spots sur Updock"
 
   Email PERSONNALISÉ — un envoi par contributeur.
   Placeholders attendus (remplacés par email-campaigns/generate.mjs) :
@@ -16,7 +16,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merci pour tes spots sur Updock 🙌</title>
+  <title>Tes spots sur Updock</title>
 </head>
 <body style="margin:0; padding:0; background-color:#f2f5f7; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; color:#1a2a33;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f2f5f7;">
@@ -27,21 +27,19 @@
           <!-- Header -->
           <tr>
             <td style="background-color:#0e7490; padding:32px 28px; text-align:center;">
-              <p style="margin:0; font-size:26px; font-weight:700; color:#ffffff; line-height:1.2;">Merci {{prenom}} 🙌</p>
+              <p style="margin:0; font-size:24px; font-weight:700; color:#ffffff; line-height:1.2;">Merci {{prenom}}</p>
             </td>
           </tr>
 
           <!-- Body -->
           <tr>
             <td style="padding:28px 28px 8px 28px;">
-              <p style="margin:0 0 16px 0; font-size:17px; line-height:1.6;">Salut {{prenom}} 👋</p>
+              <p style="margin:0 0 16px 0; font-size:17px; line-height:1.6;">Bonjour {{prenom}},</p>
 
               <p style="margin:0 0 16px 0; font-size:16px; line-height:1.6;">
-                On vient de passer le cap des 100 spots sur Updock, et on tenait à te remercier personnellement :
-                tu as ajouté <strong>{{nb_spots_perso}} spot(s)</strong> à la carte. C'est grâce à des riders comme toi que la communauté grandit 🌊
+                La carte Updock vient de passer le cap des 100 spots. Tu as contribué avec <strong>{{nb_spots_perso}} spot(s)</strong> :
               </p>
 
-              <p style="margin:0 0 10px 0; font-size:16px; line-height:1.6; font-weight:600;">Tes spots :</p>
               <ul style="margin:0 0 20px 0; padding-left:20px; font-size:15px; line-height:1.7;">
                 {{liste_spots}}
               </ul>
@@ -51,10 +49,10 @@
 
               <!-- CTA -->
               <p style="margin:24px 0 12px 0; font-size:16px; line-height:1.6; font-weight:600;">
-                Une petite note pour Updock ? ⭐️
+                Tu apprécies l'application ?
               </p>
               <p style="margin:0 0 20px 0; font-size:15px; line-height:1.6; color:#4a5a63;">
-                Un avis sur les stores aide énormément notre petite équipe à faire découvrir l'app à d'autres riders.
+                Une note sur l'App Store ou le Play Store aide à faire connaître Updock à d'autres riders.
               </p>
 
               <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 8px auto;">
@@ -74,7 +72,6 @@
           <tr>
             <td style="padding:20px 28px 28px 28px; text-align:center;">
               <p style="margin:0; font-size:14px; line-height:1.6; color:#8a9aa3;">
-                À très vite sur l'eau 🌊<br />
                 L'équipe Updock
               </p>
             </td>

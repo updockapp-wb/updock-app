@@ -302,9 +302,9 @@ async function main() {
   // --- Rendu broadcast (une fois) ---
   const blocPaysHtml =
     nb_pays > 0
-      ? `<p style="margin:0 0 16px 0; font-size:16px; line-height:1.6;">Et vos spots couvrent déjà <strong>${nb_pays} pays</strong> 🌍</p>`
+      ? `<p style="margin:0 0 16px 0; font-size:16px; line-height:1.6;">Ces spots couvrent <strong>${nb_pays} pays</strong>.</p>`
       : '';
-  const blocPaysTxt = nb_pays > 0 ? `  🌍  ${nb_pays} pays couverts\n` : '';
+  const blocPaysTxt = nb_pays > 0 ? `  ${nb_pays} pays couverts\n` : '';
 
   const broadcastData = {
     nb_spots,
@@ -327,11 +327,11 @@ async function main() {
   for (const c of contributors) {
     const blocSansPhotoHtml =
       c.nb_spots_sans_photo > 0
-        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 16px 0;"><tr><td style="padding:14px 16px; background-color:#fff7ed; border-radius:12px; font-size:15px; line-height:1.6; color:#9a3412;">📸 <strong>${c.nb_spots_sans_photo} de tes spots n'ont pas encore de photo.</strong> Une photo aide énormément les autres riders à repérer le spot et à savoir à quoi s'attendre — ça ne prend qu'une minute depuis l'app 🙏</td></tr></table>`
+        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 16px 0;"><tr><td style="padding:14px 16px; background-color:#fff7ed; border-radius:12px; font-size:15px; line-height:1.6; color:#9a3412;"><strong>${c.nb_spots_sans_photo} de tes spots n'ont pas encore de photo.</strong> Une photo aide les autres utilisateurs à repérer le spot et à savoir à quoi s'attendre sur place.</td></tr></table>`
         : '';
     const blocSansPhotoTxt =
       c.nb_spots_sans_photo > 0
-        ? `📸 ${c.nb_spots_sans_photo} de tes spots n'ont pas encore de photo. Une photo aide énormément les autres riders à repérer le spot — ça ne prend qu'une minute depuis l'app 🙏\n`
+        ? `${c.nb_spots_sans_photo} de tes spots n'ont pas encore de photo. Une photo aide les autres utilisateurs à repérer le spot et à savoir à quoi s'attendre sur place.\n`
         : '';
 
     const persoData = {
