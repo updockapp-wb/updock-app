@@ -73,6 +73,14 @@ function prenomFromEmail(email) {
   return first.charAt(0).toUpperCase() + first.slice(1);
 }
 
+/** Retire le bloc d'en-tête doc (objet suggéré + liste des placeholders) des templates .txt,
+ *  délimité par une ligne "---" seule. Les templates .html utilisent un vrai commentaire HTML
+ *  <!-- --> à la place, qui ne s'affiche déjà pas dans un client mail. */
+function stripDocHeader(str) {
+  const match = str.match(/^[\s\S]*?\n---\n(\n)?([\s\S]*)$/);
+  return match ? match[2] : str;
+}
+
 /** Remplace {{key}} par data[key] (chaîne vide si absent). */
 function renderTemplate(str, data) {
   return str.replace(/\{\{\s*([\w]+)\s*\}\}/g, (_, key) => {
@@ -234,9 +242,9 @@ async function main() {
 
   // --- Chargement des templates ---
   const tplBroadcastHtml = readFileSync(join(TEMPLATES_DIR, 'broadcast.html'), 'utf8');
-  const tplBroadcastTxt = readFileSync(join(TEMPLATES_DIR, 'broadcast.txt'), 'utf8');
+  const tplBroadcastTxt = stripDocHeader(readFileSync(join(TEMPLATES_DIR, 'broadcast.txt'), 'utf8'));
   const tplPersoHtml = readFileSync(join(TEMPLATES_DIR, 'personalized.html'), 'utf8');
-  const tplPersoTxt = readFileSync(join(TEMPLATES_DIR, 'personalized.txt'), 'utf8');
+  const tplPersoTxt = stripDocHeader(readFileSync(join(TEMPLATES_DIR, 'personalized.txt'), 'utf8'));
 
   // --- Préparation dossier output (nettoyé à chaque run) ---
   if (existsSync(OUTPUT_DIR)) rmSync(OUTPUT_DIR, { recursive: true, force: true });
