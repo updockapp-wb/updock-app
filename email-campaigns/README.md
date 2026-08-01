@@ -1,0 +1,70 @@
+# Campagne email — "Cap des 100 spots" 🎉
+
+Contenu prêt à l'emploi + script de génération de données pour la campagne email Updock,
+à envoyer quand le 100e spot validé sera atteint (actuellement ~97).
+
+**Aucun envoi automatisé.** Le script prépare le contenu ; Wandrille enverra lui-même les
+emails via son outil d'emailing habituel.
+
+## Structure
+
+```
+email-campaigns/
+├── templates/            # Contenu source (placeholders {{...}})
+│   ├── broadcast.html    # Email à toute la communauté (HTML)
+│   ├── broadcast.txt     # ... version texte brut
+│   ├── personalized.html # Email par contributeur (HTML)
+│   └── personalized.txt  # ... version texte brut
+├── generate.mjs          # Script Node ESM : Supabase -> stats -> rendu
+├── output/               # ⚠️ Généré, GITIGNORÉ (contient des emails / PII)
+└── README.md
+```
+
+## Prérequis
+
+1. **Node** (le repo tourne déjà en ESM, `@supabase/supabase-js` est déjà installé — aucune install).
+2. **`SUPABASE_SERVICE_ROLE_KEY`** dans le fichier `.env` à la racine du repo.
+
+### Pourquoi la clé `service_role` ?
+
+Les emails des contributeurs vivent dans `auth.users`, accessibles uniquement via la clé
+`service_role` (la clé anon `VITE_SUPABASE_KEY` ne peut pas les lire). Cette clé **bypasse la
+RLS** : elle est sensible.
+
+- **Où la trouver** : Supabase Dashboard → Project Settings → API → secret `service_role`.
+- **Où la mettre** : ajoutez dans `./.env` (déjà gitignoré) la ligne
+  `SUPABASE_SERVICE_ROLE_KEY=<la clé>`. `VITE_SUPABASE_URL` y est déjà.
+- **Ne jamais** la commiter. `.env.example` ne contient que des placeholders vides.
+
+## Lancer le script
+
+```bash
+node email-campaigns/generate.mjs
+```
+
+Le script :
+
+1. lit les spots **validés** (`is_approved = true`) et vérifie le seuil de 100
+   (WARNING si non atteint, mais génère quand même les aperçus) ;
+2. calcule `nb_spots`, `nb_contributeurs`, et `nb_pays` (best-effort via `VITE_MAPBOX_TOKEN` —
+   omis proprement si le token manque) ;
+3. construit, par contributeur, la liste de ses spots avec statut photo ;
+4. rend les 4 templates dans `email-campaigns/output/`.
+
+### Sorties (`output/`)
+
+| Fichier | Contenu |
+|---------|---------|
+| `broadcast.html` / `broadcast.txt` | Email communauté rendu (une fois) |
+| `personalized/<email-slug>.html` / `.txt` | Un email par contributeur |
+| `contributors.json` | Dump des données (email + spots + statut photo) pour vérification |
+
+Un récapitulatif est aussi affiché en console (total spots, seuil, nb contributeurs, nb pays,
+nb emails générés).
+
+## Avant d'envoyer
+
+- Remplacez `{{app_store_url}}` et `{{play_store_url}}` par les **vraies URLs** des stores
+  (aucune URL de store n'existe encore dans le code — à récupérer/vérifier).
+- Le dossier `output/` contient des **emails réels (PII)** : il est gitignoré, ne le partagez pas.
+- Le jour J (100 spots atteints), relancez le script pour des chiffres à jour.

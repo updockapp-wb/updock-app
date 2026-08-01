@@ -33,3 +33,6 @@ _bmad-output/
 # Firebase service account (contains private key — NEVER commit)
 supabase/functions/service-account.json
 .claude/settings.json
+
+# Email campaign generated output (contains contributor emails / PII — NEVER commit)
+email-campaigns/output/
