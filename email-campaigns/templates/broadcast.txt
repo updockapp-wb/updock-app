@@ -1,7 +1,7 @@
 Objet suggéré : On vient de passer les 100 spots 🎉 Merci à vous !
 
 Placeholders attendus (remplacés par email-campaigns/generate.mjs) :
-  {{nb_spots}}, {{nb_contributeurs}}, {{bloc_pays}}, {{app_store_url}}, {{play_store_url}}
+  {{nb_spots}}, {{nb_riders}}, {{bloc_pays}}, {{app_store_url}}, {{play_store_url}}
 ---
 
 Salut la communauté Updock 👋
@@ -9,7 +9,7 @@ Salut la communauté Updock 👋
 On avait un rêve simple : rendre les spots de pumpfoil faciles à trouver, partout dans le monde. Grâce à vous, on vient de franchir un cap symbolique.
 
   🌊  {{nb_spots}} spots référencés
-  🙌  {{nb_contributeurs}} riders contributeurs
+  🙌  {{nb_riders}} riders inscrits
 {{bloc_pays}}
 Chaque spot ajouté, chaque photo partagée, chaque description peaufinée : tout ça, c'est vous. Merci du fond du cœur 🙏
 

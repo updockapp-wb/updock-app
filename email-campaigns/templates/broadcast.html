@@ -3,9 +3,9 @@
 
   Email BROADCAST — envoyé à toute la communauté Updock.
   Placeholders attendus (remplacés par email-campaigns/generate.mjs) :
-    {{nb_spots}}          — nombre de spots validés (ex : 100)
-    {{nb_contributeurs}}  — nombre de contributeurs distincts
-    {{bloc_pays}}         — phrase facultative sur les pays couverts (vide si donnée indisponible)
+    {{nb_spots}}   — nombre total de spots (spots validés DB + spots de démo statiques, comme l'écran Stats de l'app)
+    {{nb_riders}}  — nombre total de riders inscrits (table profiles, comme l'écran Stats de l'app)
+    {{bloc_pays}}  — phrase facultative sur les pays couverts (vide si aucun pays détecté)
     {{app_store_url}}     — URL App Store (à remplir/vérifier avant envoi)
     {{play_store_url}}    — URL Play Store (à remplir/vérifier avant envoi)
 -->
@@ -48,8 +48,8 @@
                   </td>
                   <td style="width:12px;">&nbsp;</td>
                   <td align="center" style="padding:16px 8px; background-color:#ecfeff; border-radius:12px;">
-                    <p style="margin:0; font-size:34px; font-weight:800; color:#0e7490; line-height:1;">{{nb_contributeurs}}</p>
-                    <p style="margin:6px 0 0 0; font-size:14px; color:#4a5a63;">riders contributeurs</p>
+                    <p style="margin:0; font-size:34px; font-weight:800; color:#0e7490; line-height:1;">{{nb_riders}}</p>
+                    <p style="margin:6px 0 0 0; font-size:14px; color:#4a5a63;">riders inscrits</p>
                   </td>
                 </tr>
               </table>

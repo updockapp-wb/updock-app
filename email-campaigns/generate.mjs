@@ -24,6 +24,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
 const TEMPLATES_DIR = join(__dirname, 'templates');
 const OUTPUT_DIR = join(__dirname, 'output');
+const STATIC_SPOTS_FILE = join(REPO_ROOT, 'src/data/spots.ts');
 
 const SPOTS_THRESHOLD = 100;
 
@@ -73,6 +74,65 @@ function prenomFromEmail(email) {
   return first.charAt(0).toUpperCase() + first.slice(1);
 }
 
+// --- Frontières pays (best-effort, bounding boxes) -----------------------------
+// Copie synchronisée à la main depuis src/utils/countryFromCoords.ts, pour que le
+// nombre de pays du broadcast corresponde EXACTEMENT à l'écran "Stats communauté"
+// de l'app (même méthode, pas d'appel réseau). Si ce fichier source évolue,
+// reporter le changement ici.
+const COUNTRY_BOUNDS = [
+  { code: 'CH', name: 'Switzerland', latMin: 45.8, latMax: 47.9, lngMin: 5.9, lngMax: 10.5 },
+  { code: 'FR', name: 'France', latMin: 41.3, latMax: 51.1, lngMin: -5.2, lngMax: 9.6 },
+  { code: 'ES', name: 'Spain', latMin: 35.9, latMax: 43.8, lngMin: -9.3, lngMax: 4.3 },
+  { code: 'PT', name: 'Portugal', latMin: 36.9, latMax: 42.2, lngMin: -9.5, lngMax: -6.2 },
+  { code: 'IT', name: 'Italy', latMin: 36.6, latMax: 47.1, lngMin: 6.6, lngMax: 18.5 },
+  { code: 'DE', name: 'Germany', latMin: 47.3, latMax: 55.1, lngMin: 5.9, lngMax: 15.0 },
+  { code: 'NL', name: 'Netherlands', latMin: 50.7, latMax: 53.6, lngMin: 3.3, lngMax: 7.2 },
+  { code: 'BE', name: 'Belgium', latMin: 49.5, latMax: 51.5, lngMin: 2.5, lngMax: 6.4 },
+  { code: 'GB', name: 'United Kingdom', latMin: 49.9, latMax: 60.9, lngMin: -8.2, lngMax: 1.8 },
+  { code: 'GR', name: 'Greece', latMin: 34.8, latMax: 41.7, lngMin: 19.4, lngMax: 29.6 },
+  { code: 'HR', name: 'Croatia', latMin: 42.4, latMax: 46.6, lngMin: 13.5, lngMax: 19.4 },
+  { code: 'US', name: 'United States', latMin: 24.5, latMax: 49.4, lngMin: -125.0, lngMax: -66.9 },
+  { code: 'AU', name: 'Australia', latMin: -43.6, latMax: -10.7, lngMin: 113.2, lngMax: 153.6 },
+  { code: 'BR', name: 'Brazil', latMin: -33.7, latMax: 5.3, lngMin: -73.9, lngMax: -34.8 },
+];
+
+function getCountryCode(lat, lng) {
+  for (const c of COUNTRY_BOUNDS) {
+    if (lat >= c.latMin && lat <= c.latMax && lng >= c.lngMin && lng <= c.lngMax) return c.code;
+  }
+  return 'XX';
+}
+
+/** Nombre de pays réels distincts (le seau 'XX' = Other n'est pas compté). */
+function countDistinctCountries(coords) {
+  const codes = new Set();
+  for (const { lat, lng } of coords) {
+    if (lat == null || lng == null) continue;
+    const code = getCountryCode(Number(lat), Number(lng));
+    if (code !== 'XX') codes.add(code);
+  }
+  return codes.size;
+}
+
+// --- Spots statiques (seed) -----------------------------------------------------
+// L'app additionne ces spots de démo (src/data/spots.ts) aux spots DB validés pour
+// son compteur "Total Spots" (CommunityStatsScreen.tsx) — on fait pareil ici pour
+// que {{nb_spots}} corresponde à ce que la communauté voit réellement dans l'app.
+function loadStaticSpots() {
+  try {
+    const src = readFileSync(STATIC_SPOTS_FILE, 'utf8');
+    const positions = [...src.matchAll(/position:\s*\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]/g)].map(
+      (m) => ({ lat: Number(m[1]), lng: Number(m[2]) })
+    );
+    return positions;
+  } catch (err) {
+    console.warn(
+      `⚠️  Impossible de lire les spots statiques (${STATIC_SPOTS_FILE}): ${err.message}. nb_spots sera sous-évalué par rapport à l'app.`
+    );
+    return [];
+  }
+}
+
 /** Retire le bloc d'en-tête doc (objet suggéré + liste des placeholders) des templates .txt,
  *  délimité par une ligne "---" seule. Les templates .html utilisent un vrai commentaire HTML
  *  <!-- --> à la place, qui ne s'affiche déjà pas dans un client mail. */
@@ -87,27 +147,6 @@ function renderTemplate(str, data) {
     const v = data[key];
     return v === undefined || v === null ? '' : String(v);
   });
-}
-
-// --- Reverse geocoding best-effort (pays) -------------------------------------
-async function countCountries(coords, mapboxToken) {
-  if (!mapboxToken || coords.length === 0) return undefined;
-  const countries = new Set();
-  try {
-    for (const { lat, lng } of coords) {
-      const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?types=country&limit=1&access_token=${mapboxToken}`;
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const json = await res.json();
-      const feat = json?.features?.[0];
-      const code = feat?.properties?.short_code || feat?.text;
-      if (code) countries.add(String(code).toLowerCase());
-    }
-  } catch (err) {
-    console.warn(`⚠️  Reverse-geocoding pays ignoré (${err.message}).`);
-    return undefined;
-  }
-  return countries.size > 0 ? countries.size : undefined;
 }
 
 // --- Rendu de la liste des spots (HTML + texte) -------------------------------
@@ -135,7 +174,6 @@ async function main() {
 
   const url = process.env.VITE_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const mapboxToken = process.env.VITE_MAPBOX_TOKEN;
 
   if (!url) {
     console.error('❌ VITE_SUPABASE_URL manquant. Ajoutez-le dans ./.env (voir .env.example).');
@@ -163,11 +201,16 @@ async function main() {
     process.exit(1);
   }
 
-  const nb_spots = spots.length;
+  // nb_spots = spots DB validés + spots de démo statiques, comme CommunityStatsScreen.tsx
+  // (dbCount + staticSpots.length) — sinon ce chiffre ne correspond pas à ce que la
+  // communauté voit dans l'onglet Stats de l'app.
+  const staticSpots = loadStaticSpots();
+  const nb_spots_db = spots.length;
+  const nb_spots = nb_spots_db + staticSpots.length;
   const seuilAtteint = nb_spots >= SPOTS_THRESHOLD;
   if (!seuilAtteint) {
     console.warn(
-      `⚠️  Seuil non atteint : ${nb_spots}/${SPOTS_THRESHOLD} spots validés — script exécuté quand même en mode aperçu.`
+      `⚠️  Seuil non atteint : ${nb_spots}/${SPOTS_THRESHOLD} spots (${nb_spots_db} DB validés + ${staticSpots.length} spots de démo) — script exécuté quand même en mode aperçu.`
     );
   }
 
@@ -200,20 +243,26 @@ async function main() {
   }
 
   // Calculs broadcast
+  // nb_riders = total riders inscrits (table profiles), comme "Total Users" dans
+  // CommunityStatsScreen.tsx — c'est CE chiffre qui correspond à ce que Wandrille voit
+  // dans l'app (67), pas le nombre de contributeurs (qui n'ont ajouté qu'un sous-ensemble
+  // des spots). nb_contributeurs reste calculé séparément pour contributors.json.
+  const nb_riders = profiles.length;
   const distinctUserIds = new Set(spots.map((s) => s.user_id).filter(Boolean));
   const nb_contributeurs = distinctUserIds.size;
 
-  // nb_pays best-effort (coords distinctes arrondies)
+  // nb_pays : coords DB + coords statiques, même méthode locale que l'app (bounding boxes,
+  // pas d'appel réseau) pour matcher exactement l'écran Stats.
   const seenCoords = new Set();
   const distinctCoords = [];
-  for (const s of spots) {
-    if (s.lat == null || s.lng == null) continue;
-    const key = `${Number(s.lat).toFixed(2)},${Number(s.lng).toFixed(2)}`;
+  for (const { lat, lng } of [...spots, ...staticSpots]) {
+    if (lat == null || lng == null) continue;
+    const key = `${Number(lat).toFixed(2)},${Number(lng).toFixed(2)}`;
     if (seenCoords.has(key)) continue;
     seenCoords.add(key);
-    distinctCoords.push({ lat: s.lat, lng: s.lng });
+    distinctCoords.push({ lat, lng });
   }
-  const nb_pays = await countCountries(distinctCoords, mapboxToken);
+  const nb_pays = countDistinctCountries(distinctCoords);
 
   // Données par contributeur
   const spotsByUser = new Map();
@@ -252,14 +301,14 @@ async function main() {
 
   // --- Rendu broadcast (une fois) ---
   const blocPaysHtml =
-    nb_pays !== undefined
+    nb_pays > 0
       ? `<p style="margin:0 0 16px 0; font-size:16px; line-height:1.6;">Et vos spots couvrent déjà <strong>${nb_pays} pays</strong> 🌍</p>`
       : '';
-  const blocPaysTxt = nb_pays !== undefined ? `  🌍  ${nb_pays} pays couverts\n` : '';
+  const blocPaysTxt = nb_pays > 0 ? `  🌍  ${nb_pays} pays couverts\n` : '';
 
   const broadcastData = {
     nb_spots,
-    nb_contributeurs,
+    nb_riders,
     app_store_url: '{{app_store_url}}',
     play_store_url: '{{play_store_url}}',
   };
@@ -322,9 +371,12 @@ async function main() {
       {
         generated_at: new Date().toISOString(),
         nb_spots,
+        nb_spots_db,
+        nb_spots_static: staticSpots.length,
         seuil_atteint: seuilAtteint,
+        nb_riders,
         nb_contributeurs,
-        nb_pays: nb_pays ?? null,
+        nb_pays,
         contributors,
       },
       null,
@@ -334,11 +386,12 @@ async function main() {
 
   // --- Récap console ---
   console.log('\n─────────── Récapitulatif campagne emails ───────────');
-  console.log(`  Spots validés          : ${nb_spots}`);
-  console.log(`  Seuil ${SPOTS_THRESHOLD} spots         : ${seuilAtteint ? '✅ atteint' : '⚠️  NON atteint'}`);
-  console.log(`  Contributeurs distincts: ${nb_contributeurs}`);
-  console.log(`  Pays couverts          : ${nb_pays !== undefined ? nb_pays : 'n/a (Mapbox indisponible)'}`);
-  console.log(`  Emails perso générés   : ${generatedCount}`);
+  console.log(`  Spots (total, comme l'app) : ${nb_spots} (${nb_spots_db} DB validés + ${staticSpots.length} démo)`);
+  console.log(`  Seuil ${SPOTS_THRESHOLD} spots             : ${seuilAtteint ? '✅ atteint' : '⚠️  NON atteint'}`);
+  console.log(`  Riders inscrits            : ${nb_riders}`);
+  console.log(`  ...dont contributeurs      : ${nb_contributeurs} (ont ajouté ≥1 spot validé)`);
+  console.log(`  Pays couverts              : ${nb_pays}`);
+  console.log(`  Emails perso générés       : ${generatedCount}`);
   console.log(`  Sorties                : email-campaigns/output/`);
   console.log('──────────────────────────────────────────────────────\n');
   console.log('ℹ️  Pensez à remplacer {{app_store_url}} et {{play_store_url}} par les vraies URLs avant envoi.');

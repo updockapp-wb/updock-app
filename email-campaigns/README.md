@@ -44,11 +44,17 @@ node email-campaigns/generate.mjs
 
 Le script :
 
-1. lit les spots **validés** (`is_approved = true`) et vérifie le seuil de 100
+1. lit les spots **validés** (`is_approved = true`) et calcule `nb_spots` = spots DB validés
+   **+ spots de démo statiques** (`src/data/spots.ts`), exactement comme l'écran "Stats
+   communauté" de l'app (`CommunityStatsScreen.tsx`) — c'est ce total-là (ex. 97) que les
+   utilisateurs voient dans l'app, pas le seul count DB. Vérifie ensuite le seuil de 100
    (WARNING si non atteint, mais génère quand même les aperçus) ;
-2. calcule `nb_spots`, `nb_contributeurs`, et `nb_pays` (best-effort via `VITE_MAPBOX_TOKEN` —
-   omis proprement si le token manque) ;
-3. construit, par contributeur, la liste de ses spots avec statut photo ;
+2. calcule `nb_riders` = total de riders inscrits (table `profiles`, comme "Total Users" dans
+   l'app) et `nb_pays` (bounding boxes locales identiques à `src/utils/countryFromCoords.ts` —
+   aucun appel réseau, résultat garanti identique à l'écran Stats) ;
+3. construit, par contributeur, la liste de ses spots avec statut photo (`nb_contributeurs`,
+   le sous-ensemble de riders ayant ajouté ≥1 spot validé, reste dispo dans `contributors.json`
+   pour vérification, mais n'est plus le chiffre affiché dans le broadcast) ;
 4. rend les 4 templates dans `email-campaigns/output/`.
 
 ### Sorties (`output/`)
@@ -59,7 +65,7 @@ Le script :
 | `personalized/<email-slug>.html` / `.txt` | Un email par contributeur |
 | `contributors.json` | Dump des données (email + spots + statut photo) pour vérification |
 
-Un récapitulatif est aussi affiché en console (total spots, seuil, nb contributeurs, nb pays,
+Un récapitulatif est aussi affiché en console (total spots, seuil, nb riders inscrits, nb pays,
 nb emails générés).
 
 ## Avant d'envoyer
