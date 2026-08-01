@@ -4,15 +4,13 @@ Placeholders attendus (remplacés par email-campaigns/generate.mjs) :
   {{nb_spots}}, {{nb_riders}}, {{bloc_pays}}, {{app_store_url}}, {{play_store_url}}
 ---
 
-Bonjour,
+Salut 👋
 
-La carte Updock vient de passer le cap des 100 spots de pumpfoil référencés dans le monde.
+La carte Updock vient de passer le cap des 100 spots de pumpfoil référencés dans le monde — merci à toutes celles et ceux qui contribuent en ajoutant des spots.
 
   {{nb_spots}} spots référencés
   {{nb_riders}} riders inscrits
 {{bloc_pays}}
-Merci à toutes celles et ceux qui ont contribué en ajoutant des spots.
-
 --- Vous appréciez l'application ? ---
 
 Une note sur l'App Store ou le Play Store aide à faire connaître Updock à d'autres riders.
@@ -20,4 +18,5 @@ Une note sur l'App Store ou le Play Store aide à faire connaître Updock à d'a
   Noter sur l'App Store : {{app_store_url}}
   Noter sur Google Play : {{play_store_url}}
 
+À bientôt sur l'eau,
 L'équipe Updock

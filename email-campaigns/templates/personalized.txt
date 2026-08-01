@@ -5,7 +5,7 @@ Placeholders attendus (remplacés par email-campaigns/generate.mjs) :
   {{nb_spots_sans_photo}}, {{app_store_url}}, {{play_store_url}}
 ---
 
-Bonjour {{prenom}},
+Salut {{prenom}} 👋
 
 La carte Updock vient de passer le cap des 100 spots. Tu as contribué avec {{nb_spots_perso}} spot(s) :
 
@@ -19,4 +19,5 @@ Une note sur l'App Store ou le Play Store aide à faire connaître Updock à d'a
   Noter sur l'App Store : {{app_store_url}}
   Noter sur Google Play : {{play_store_url}}
 
+À bientôt sur l'eau,
 L'équipe Updock
