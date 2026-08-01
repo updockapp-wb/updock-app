@@ -5,7 +5,7 @@ milestone_name: Refactor UI/UX & Performance
 status: milestone_complete
 stopped_at: Milestone complete (Phase 5 was final phase)
 last_updated: 2026-07-31T21:54:20.731Z
-last_activity: 2026-07-31 -- 05-05 clos : recette approuvee, Android ajoute, correctif Firebase GoogleService-Info.plist
+last_activity: 2026-08-01 - Completed quick task 260801-opg: Préparer deux emails: 1) un email de remerciement/annonce à tous les utilisateurs quand on atteint 100 spots ajoutés sur l'app, avec quelques chiffres et une demande de notation App Store/Play Store. 2) un email personnalisé pour chaque utilisateur ayant ajouté des spots, listant ses spots ajoutés et lui demandant d'ajouter des photos.
 progress:
   total_phases: 5
   completed_phases: 5
@@ -95,6 +95,7 @@ Voir `.planning/todos/pending/`.
 |---|-------------|------|--------|-----------|
 | 260731-e56 | Corriger 3 écarts de la recette Phase 4 : croix SpotDetail coupée sur nom long, description de spot obligatoire (3 formulaires), accent manquant sur « communauté » | 2026-07-31 | dae4ad9 | [260731-e56-corriger-les-4-petits-bugs-carts-d-couve](./quick/260731-e56-corriger-les-4-petits-bugs-carts-d-couve/) |
 | 260731-eul | Onglet Pending d'AdminDashboard + Spot Preview Modal rendus cohérents avec le DS : traductions fr/en manquantes, 5 boutons migrés vers le composant Button, padding de carte harmonisé avec l'onglet All Spots | 2026-07-31 | 0ed8407 | [260731-eul-rendre-l-onglet-pending-d-admindashboard](./quick/260731-eul-rendre-l-onglet-pending-d-admindashboard/) |
+| 260801-opg | Emails milestone 100 spots : templates broadcast + personnalisé (HTML/texte) et script Supabase generate.mjs pour les chiffres réels et les données par contributeur | 2026-08-01 | 0bb45c6 | [260801-opg-pr-parer-deux-emails-1-un-email-de-remer](./quick/260801-opg-pr-parer-deux-emails-1-un-email-de-remer/) |
 
 ## Deferred Items
 
