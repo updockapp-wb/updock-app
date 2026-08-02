@@ -61,8 +61,11 @@ Le script :
 
 | Fichier | Contenu |
 |---------|---------|
-| `broadcast.html` / `broadcast.txt` | Email communauté rendu (une fois) |
-| `personalized/<email-slug>.html` / `.txt` | Un email par contributeur |
+| `broadcast.html` / `broadcast.txt` | Email communauté rendu (une fois), à copier tel quel |
+| `broadcast-recipients.csv` | Liste des 68 destinataires du broadcast (EMAIL, PRENOM) — import direct dans un outil d'emailing |
+| `broadcast-recipients-bcc.txt` | Les mêmes emails, séparés par des virgules — prêt à coller dans un champ BCC (Gmail) |
+| `personalized/<email-slug>.html` / `.txt` | Un email rendu par contributeur — utile pour relire/vérifier le contenu |
+| `personalized-contacts.csv` | Un contact par ligne (EMAIL, PRENOM, NB_SPOTS_PERSO, LISTE_SPOTS_HTML/TEXT, BLOC_SANS_PHOTO_HTML/TEXT) — à importer dans un outil de mail-merge pour envoyer les 38 emails en une seule campagne personnalisée |
 | `contributors.json` | Dump des données (email + spots + statut photo) pour vérification |
 
 Un récapitulatif est aussi affiché en console (total spots, seuil, nb riders inscrits, nb pays,
