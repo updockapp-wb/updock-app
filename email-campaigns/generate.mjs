@@ -58,6 +58,16 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+/** Échappe une valeur pour un champ CSV (RFC 4180) : entoure de guillemets si la valeur
+ *  contient une virgule, un guillemet ou un saut de ligne ; double les guillemets internes. */
+function csvField(value) {
+  const str = String(value ?? '');
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 function slugify(str) {
   return String(str)
     .toLowerCase()
@@ -341,6 +351,7 @@ async function main() {
   // --- Rendu personnalisé (par contributeur) ---
   let generatedCount = 0;
   const usedSlugs = new Map();
+  const mailMergeRows = [];
   for (const c of contributors) {
     const blocSansPhotoHtml =
       c.nb_spots_sans_photo > 0
@@ -379,12 +390,44 @@ async function main() {
     writeFileSync(join(OUTPUT_DIR, 'personalized', `${slug}.html`), htmlOut);
     writeFileSync(join(OUTPUT_DIR, 'personalized', `${slug}.txt`), txtOut);
     generatedCount += 1;
+
+    // Ligne pour l'import "mail merge" dans un outil d'emailing (Brevo, Mailchimp, YAMM...) :
+    // un contact par ligne, avec les blocs déjà rendus en attributs personnalisés.
+    mailMergeRows.push({
+      EMAIL: c.email || '',
+      PRENOM: c.prenom,
+      NB_SPOTS_PERSO: c.nb_spots_perso,
+      NB_SPOTS_SANS_PHOTO: c.nb_spots_sans_photo,
+      LISTE_SPOTS_HTML: renderSpotListHtml(c.spots),
+      LISTE_SPOTS_TEXT: renderSpotListText(c.spots),
+      BLOC_SANS_PHOTO_HTML: blocSansPhotoHtml,
+      BLOC_SANS_PHOTO_TEXT: blocSansPhotoTxt,
+    });
   }
+
+  // --- CSV mail merge (import direct dans un outil d'emailing) ---
+  const mailMergeHeader = [
+    'EMAIL',
+    'PRENOM',
+    'NB_SPOTS_PERSO',
+    'NB_SPOTS_SANS_PHOTO',
+    'LISTE_SPOTS_HTML',
+    'LISTE_SPOTS_TEXT',
+    'BLOC_SANS_PHOTO_HTML',
+    'BLOC_SANS_PHOTO_TEXT',
+  ];
+  const mailMergeCsv = [
+    mailMergeHeader.join(','),
+    ...mailMergeRows.map((row) => mailMergeHeader.map((key) => csvField(row[key])).join(',')),
+  ].join('\n');
+  writeFileSync(join(OUTPUT_DIR, 'personalized-contacts.csv'), mailMergeCsv + '\n');
 
   // --- Liste des destinataires broadcast (CSV + emails BCC prêts à coller) ---
   writeFileSync(
     join(OUTPUT_DIR, 'broadcast-recipients.csv'),
-    'email,prenom\n' + broadcastRecipients.map((r) => `${r.email},${r.prenom}`).join('\n') + '\n'
+    'EMAIL,PRENOM\n' +
+      broadcastRecipients.map((r) => `${csvField(r.email)},${csvField(r.prenom)}`).join('\n') +
+      '\n'
   );
   writeFileSync(join(OUTPUT_DIR, 'broadcast-recipients-bcc.txt'), broadcastRecipients.map((r) => r.email).join(', '));
 
