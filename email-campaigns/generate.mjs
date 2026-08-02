@@ -242,6 +242,23 @@ async function main() {
     page += 1;
   }
 
+  // Destinataires du broadcast : tous les riders inscrits (table profiles) avec un email
+  // résolu via auth.users. C'est la liste complète à qui envoyer l'email annonce, distincte
+  // des "contributeurs" (qui n'ont ajouté qu'un sous-ensemble des spots).
+  const broadcastRecipients = [];
+  for (const p of profiles) {
+    const email = emailById.get(p.id) || null;
+    if (email) {
+      broadcastRecipients.push({ user_id: p.id, email, prenom: p.display_name || prenomFromEmail(email) });
+    }
+  }
+  const missingEmailCount = profiles.length - broadcastRecipients.length;
+  if (missingEmailCount > 0) {
+    console.warn(
+      `⚠️  ${missingEmailCount} profil(s) sans email résolu (compte auth introuvable) — exclus de la liste destinataires broadcast.`
+    );
+  }
+
   // Calculs broadcast
   // nb_riders = total riders inscrits (table profiles), comme "Total Users" dans
   // CommunityStatsScreen.tsx — c'est CE chiffre qui correspond à ce que Wandrille voit
@@ -364,6 +381,13 @@ async function main() {
     generatedCount += 1;
   }
 
+  // --- Liste des destinataires broadcast (CSV + emails BCC prêts à coller) ---
+  writeFileSync(
+    join(OUTPUT_DIR, 'broadcast-recipients.csv'),
+    'email,prenom\n' + broadcastRecipients.map((r) => `${r.email},${r.prenom}`).join('\n') + '\n'
+  );
+  writeFileSync(join(OUTPUT_DIR, 'broadcast-recipients-bcc.txt'), broadcastRecipients.map((r) => r.email).join(', '));
+
   // --- Dump contributors.json (vérification) ---
   writeFileSync(
     join(OUTPUT_DIR, 'contributors.json'),
@@ -392,6 +416,7 @@ async function main() {
   console.log(`  ...dont contributeurs      : ${nb_contributeurs} (ont ajouté ≥1 spot validé)`);
   console.log(`  Pays couverts              : ${nb_pays}`);
   console.log(`  Emails perso générés       : ${generatedCount}`);
+  console.log(`  Destinataires broadcast    : ${broadcastRecipients.length}${missingEmailCount > 0 ? ` (${missingEmailCount} sans email exclus)` : ''}`);
   console.log(`  Sorties                : email-campaigns/output/`);
   console.log('──────────────────────────────────────────────────────\n');
   console.log('ℹ️  Pensez à remplacer {{app_store_url}} et {{play_store_url}} par les vraies URLs avant envoi.');
