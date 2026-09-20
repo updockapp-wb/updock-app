@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode, useMemo } from 'react';
+import { useState, useEffect, useCallback, type ReactNode, useMemo } from 'react';
 import { spots as staticSpots, type Spot, type StartType } from '../data/spots';
 import { supabase } from '../lib/supabase';
 import { getDistance } from '../utils/distance';
@@ -24,10 +24,22 @@ interface DbSpotRow {
     user_id: string | null;
 }
 
+// 'pending' tant qu'on attend un premier point ; 'unavailable' dès que la permission
+// est refusée, indisponible ou que le délai d'attente expire. Sans cet état, l'UI ne
+// peut pas distinguer « ça arrive » de « ça n'arrivera jamais » et boucle sur le
+// spinner (refus Play Store : éléments d'IU non réactifs).
+export type LocationStatus = 'pending' | 'granted' | 'unavailable';
+
+// Au-delà de ce délai sans position, on bascule en 'unavailable' : certains appareils
+// ne rappellent jamais le callback (GPS coupé, mode avion) sans lever d'erreur.
+const LOCATION_TIMEOUT_MS = 15000;
+
 export interface SpotsContextType {
     spots: Spot[];
     nearbySpots: Spot[];
     userLocation: [number, number] | null;
+    locationStatus: LocationStatus;
+    retryLocation: () => void;
     loading: boolean;
     addSpot: (spot: Omit<Spot, 'id' | 'user_id'>, imageFiles?: File[]) => Promise<void>;
     approveSpot: (id: string) => Promise<void>;
@@ -49,17 +61,75 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
         return staticSpots.map(s => ({ ...s, is_approved: true }));
     });
     const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+    const [locationStatus, setLocationStatus] = useState<LocationStatus>('pending');
+    const [locationAttempt, setLocationAttempt] = useState(0);
     const [loading, setLoading] = useState(true);
+
+    // Relance une tentative de localisation (bouton « Activer la position »).
+    const retryLocation = useCallback(() => {
+        setLocationStatus('pending');
+        setLocationAttempt((n) => n + 1);
+    }, []);
 
     // Watch user location
     useEffect(() => {
-        let watchId: string;
-        Geolocation.watchPosition({ enableHighAccuracy: true }, (pos, err) => {
-            if (err || !pos) return;
-            setUserLocation([pos.coords.latitude, pos.coords.longitude]);
-        }).then((id) => { watchId = id; });
-        return () => { if (watchId) Geolocation.clearWatch({ id: watchId }); };
-    }, []);
+        let watchId: string | undefined;
+        let cancelled = false;
+
+        // Un échec doit toujours produire un état terminal : sans ça l'écran « Spots
+        // proches » reste bloqué sur « Localisation en cours… » indéfiniment.
+        const markUnavailable = () => {
+            if (!cancelled) setLocationStatus('unavailable');
+        };
+
+        const timeoutId = setTimeout(markUnavailable, LOCATION_TIMEOUT_MS);
+
+        (async () => {
+            try {
+                // Sur Android la permission doit être demandée explicitement ; sans cet
+                // appel, watchPosition() peut rester silencieux au lieu de lever.
+                const perm = await Geolocation.requestPermissions();
+                if (cancelled) return;
+                if (perm.location === 'denied' && perm.coarseLocation === 'denied') {
+                    clearTimeout(timeoutId);
+                    markUnavailable();
+                    return;
+                }
+
+                const id = await Geolocation.watchPosition(
+                    { enableHighAccuracy: true },
+                    (pos, err) => {
+                        if (cancelled) return;
+                        if (err || !pos) {
+                            clearTimeout(timeoutId);
+                            markUnavailable();
+                            return;
+                        }
+                        clearTimeout(timeoutId);
+                        setUserLocation([pos.coords.latitude, pos.coords.longitude]);
+                        setLocationStatus('granted');
+                    }
+                );
+                if (cancelled) {
+                    Geolocation.clearWatch({ id });
+                    return;
+                }
+                watchId = id;
+            } catch (error) {
+                // Permission refusée, service coupé, plugin indisponible : tous ces cas
+                // rejettent ici et doivent dégrader l'UI au lieu de la figer.
+                console.error('[Geolocation] watch error:', error);
+                clearTimeout(timeoutId);
+                markUnavailable();
+            }
+        })();
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timeoutId);
+            if (watchId) Geolocation.clearWatch({ id: watchId });
+        };
+    }, [locationAttempt]);
 
     // Compute nearby spots (Top 10)
     const nearbySpots = useMemo(() => {
@@ -287,6 +357,8 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
             spots,
             nearbySpots,
             userLocation,
+            locationStatus,
+            retryLocation,
             loading,
             addSpot,
             approveSpot,
