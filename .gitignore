@@ -34,5 +34,13 @@ _bmad-output/
 supabase/functions/service-account.json
 .claude/settings.json
 
+# Android release signing keystore (NEVER commit)
+*.jks
+*.keystore
+keystore.properties
+
+# Supabase CLI local state
+supabase/.temp/
+
 # Email campaign generated output (contains contributor emails / PII — NEVER commit)
 email-campaigns/output/
