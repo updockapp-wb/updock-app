@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supprimer votre compte — Updock</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --brand: #348FDC;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 28px; }
+  header img { width: 72px; height: 72px; border-radius: 18px; }
+  h1 { font-size: 26px; margin: 16px 0 6px; letter-spacing: -0.02em; }
+  header p { color: var(--muted); margin: 0; font-size: 15px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  ol, ul { margin: 0; padding-left: 20px; }
+  li { margin-bottom: 8px; }
+  li:last-child { margin-bottom: 0; }
+  .mail {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 10px 16px;
+    background: var(--brand);
+    color: #fff;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .keep { color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/icon.png" alt="Updock">
+    <h1>Supprimer votre compte Updock</h1>
+    <p>Comment demander la suppression de votre compte et de vos données</p>
+  </header>
+
+  <section>
+    <h2>Faire la demande</h2>
+    <ol>
+      <li>Envoyez un e-mail à l'adresse ci-dessous <strong>depuis l'adresse associée à votre compte Updock</strong> (c'est ce qui nous permet de vérifier votre identité).</li>
+      <li>Indiquez « Suppression de compte » en objet.</li>
+      <li>Vous recevrez une confirmation une fois la suppression effectuée.</li>
+    </ol>
+    <p style="margin:14px 0 0">
+      <a class="mail" href="mailto:updock.app@gmail.com?subject=Suppression%20de%20compte">updock.app@gmail.com</a>
+    </p>
+  </section>
+
+  <section>
+    <h2>Délai de traitement</h2>
+    <p style="margin:0">Votre demande est traitée sous <strong>30 jours</strong> au maximum. Les sauvegardes chiffrées de nos serveurs peuvent conserver vos données jusqu'à <strong>90 jours</strong> supplémentaires avant d'être écrasées automatiquement.</p>
+  </section>
+
+  <section>
+    <h2>Données supprimées</h2>
+    <table>
+      <tr><th>Donnée</th><th>Traitement</th></tr>
+      <tr><td>Compte et adresse e-mail</td><td>Supprimés</td></tr>
+      <tr><td>Nom d'affichage et photo de profil</td><td>Supprimés</td></tr>
+      <tr><td>Spots favoris</td><td>Supprimés</td></tr>
+      <tr><td>Avis et notes publiés</td><td>Supprimés</td></tr>
+      <tr><td>Sessions créées et participations</td><td>Supprimées</td></tr>
+      <tr><td>Jeton de notification push</td><td>Supprimé</td></tr>
+      <tr>
+        <td>Spots que vous avez ajoutés à la carte</td>
+        <td class="keep">Conservés, mais <strong>anonymisés</strong> : plus aucun lien avec votre compte. Ces spots font partie du patrimoine commun de la communauté et restent utiles aux autres utilisateurs.</td>
+      </tr>
+    </table>
+  </section>
+
+  <footer>
+    Updock — <a href="mailto:updock.app@gmail.com" style="color:var(--brand)">updock.app@gmail.com</a>
+  </footer>
+</main>
+</body>
+</html>
