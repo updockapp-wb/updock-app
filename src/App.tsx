@@ -23,8 +23,6 @@ import { SpotsProvider } from './context/SpotsContext';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
 import { ProfileProvider } from './context/ProfileContext';
-import { NotificationsProvider } from './context/NotificationsContext';
-import { SessionsProvider } from './context/SessionsContext';
 import AuthModal from './components/AuthModal';
 import SpotDetail from './components/SpotDetail';
 import WelcomeScreen from './components/WelcomeScreen';
@@ -260,7 +258,6 @@ function AppContent() {
                     <Profile
                       onOpenAuth={() => setIsAuthModalOpen(true)}
                       onAdminClick={() => setIsAdminOpen(true)}
-                      onSpotSelect={(spotId) => { const spot = spots.find(s => s.id === spotId); if (spot) setSelectedSpot(spot); }}
                     />
                   </div>
                 </motion.div>
@@ -321,16 +318,12 @@ export default function App() {
     <LanguageProvider>
       <AuthProvider>
         <SpotsProvider>
-            <FavoritesProvider>
-              <ProfileProvider>
-                <NotificationsProvider>
-                  <SessionsProvider>
-                    <AppContent />
-                  </SessionsProvider>
-                </NotificationsProvider>
-              </ProfileProvider>
-            </FavoritesProvider>
-          </SpotsProvider>
+          <FavoritesProvider>
+            <ProfileProvider>
+              <AppContent />
+            </ProfileProvider>
+          </FavoritesProvider>
+        </SpotsProvider>
       </AuthProvider>
     </LanguageProvider>
   );

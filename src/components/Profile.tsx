@@ -1,4 +1,4 @@
-import { User, CreditCard, ChevronRight, Globe, LogOut, LogIn, Shield, Camera, Calendar, Users, Bell, MapPin, BarChart2 } from 'lucide-react';
+import { User, CreditCard, ChevronRight, Globe, LogOut, LogIn, Shield, Camera, MapPin, BarChart2 } from 'lucide-react';
 import { Toast } from '@capacitor/toast';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../context/useLanguage';
@@ -6,8 +6,6 @@ import { useFavorites } from '../context/useFavorites';
 import { useAuth } from '../context/useAuth';
 import { useProfile } from '../context/useProfile';
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
-import { useSessions } from '../context/useSessions';
-import { useNotifications } from '../context/useNotifications';
 // Lazy-loaded at its call site: the premium chunk loads only on user tap (D-08).
 const PremiumModal = lazy(() => import('./PremiumModal'));
 import CommunityStatsScreen from './CommunityStatsScreen';
@@ -18,14 +16,13 @@ import Button from '../ui/Button';
 interface ProfileProps {
     onOpenAuth?: () => void;
     onAdminClick?: () => void;
-    onSpotSelect?: (spotId: string) => void;
 }
 
-export default function Profile({ onOpenAuth, onAdminClick, onSpotSelect }: ProfileProps) {
+export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
     const { t, language, setLanguage } = useLanguage();
     const { favorites } = useFavorites();
     const { user, signOut } = useAuth();
-    const { profile, updateDisplayName, uploadAvatar, toggleNotifSession } = useProfile();
+    const { profile, updateDisplayName, uploadAvatar } = useProfile();
     const [spotsCount, setSpotsCount] = useState(0);
 
     const [isPremiumOpen, setIsPremiumOpen] = useState(false);
@@ -36,10 +33,10 @@ export default function Profile({ onOpenAuth, onAdminClick, onSpotSelect }: Prof
     const [anonTotalSpots, setAnonTotalSpots] = useState<number | null>(null);
     const [anonTotalUsers, setAnonTotalUsers] = useState<number | null>(null);
 
-    const { userUpcomingSessions, fetchUserSessions } = useSessions();
-    const { permissionStatus, checkPermission } = useNotifications();
-
     useEffect(() => {
+        // Reset au logout : on remet le compteur à 0 quand l'utilisateur se déconnecte
+        // (même pattern que le reset du profil dans ProfileContext).
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (!user) { setSpotsCount(0); return; }
         supabase
             .from('spots')
@@ -47,19 +44,6 @@ export default function Profile({ onOpenAuth, onAdminClick, onSpotSelect }: Prof
             .eq('user_id', user.id)
             .then(({ count }) => setSpotsCount(count ?? 0));
     }, [user]);
-
-    useEffect(() => {
-        if (user) {
-            fetchUserSessions();
-        }
-        // fetchUserSessions vient du SessionsContext (non mémoïsé) : on ne dépend que de `user`
-        // pour ne récupérer les sessions qu'au changement d'utilisateur (pas de boucle de fetch).
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user]);
-
-    useEffect(() => {
-        checkPermission();
-    }, [checkPermission]);
 
     useEffect(() => {
         if (user) return;
@@ -279,39 +263,6 @@ export default function Profile({ onOpenAuth, onAdminClick, onSpotSelect }: Prof
                 </Card>
             </div>
 
-            {/* Upcoming Sessions */}
-            {user && userUpcomingSessions.length > 0 && (
-                <div className="mt-6 mb-8">
-                    <h3 className="text-sm font-bold text-text mb-3">{t('session.upcoming')}</h3>
-                    <div className="bg-white rounded-xl border border-slate-100 overflow-hidden">
-                        {userUpcomingSessions.map((session, index) => {
-                            const date = new Date(session.starts_at);
-                            const dateStr = date.toLocaleDateString();
-                            const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                            return (
-                                <button
-                                    key={session.id}
-                                    onClick={() => onSpotSelect?.(session.spot_id)}
-                                    className={`w-full flex items-center gap-3 py-3 px-4 text-left ${
-                                        index < userUpcomingSessions.length - 1 ? 'border-b border-slate-100' : ''
-                                    }`}
-                                >
-                                    <Calendar size={16} className="text-primary shrink-0" />
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-bold text-text truncate">{session.spot_name}</p>
-                                        <p className="text-xs text-slate-400">{dateStr} {timeStr}</p>
-                                    </div>
-                                    <div className="flex items-center gap-1 shrink-0">
-                                        <Users size={12} className="text-slate-400" />
-                                        <span className="text-xs text-slate-400">{session.attendee_count}</span>
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
-
             {/* Community Stats Nav Row */}
             <div
                 onClick={() => setIsCommunityStatsOpen(true)}
@@ -351,61 +302,6 @@ export default function Profile({ onOpenAuth, onAdminClick, onSpotSelect }: Prof
                         </button>
                     </div>
                 </div>
-
-                {/* Notification Status */}
-                <div
-                    onClick={permissionStatus === 'denied' ? () => {
-                        // Open system settings on iOS
-                        window.location.href = 'app-settings:';
-                    } : undefined}
-                    className={`flex items-center justify-between p-4 border-b border-slate-50 ${permissionStatus === 'denied' ? 'hover:bg-background transition-colors cursor-pointer' : ''}`}
-                >
-                    <div className="flex items-center gap-3 text-slate-700">
-                        <Bell size={20} className={permissionStatus === 'granted' ? 'text-primary' : 'text-slate-400'} />
-                        <span className="font-medium">{t('profile.notifications')}</span>
-                    </div>
-                    {permissionStatus === 'granted' && (
-                        <span className="text-xs font-bold text-sky-600 bg-sky-50 rounded-full px-2 py-0.5">
-                            {t('notification.active')}
-                        </span>
-                    )}
-                    {permissionStatus === 'denied' && (
-                        <span className="text-xs text-muted">
-                            {t('notification.disabled')}
-                        </span>
-                    )}
-                    {permissionStatus === 'unknown' && (
-                        <ChevronRight size={20} className="text-slate-300" />
-                    )}
-                    {permissionStatus === 'loading' && (
-                        <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                    )}
-                </div>
-
-                {/* Session Notification Toggle — only when push permission is granted */}
-                {permissionStatus === 'granted' && (
-                    <div className="flex items-center justify-between p-4 border-b border-slate-50">
-                        <div className="flex flex-col gap-0.5">
-                            <div className="flex items-center gap-3 text-slate-700">
-                                <Bell size={20} className="text-primary" />
-                                <span className="font-medium">{t('profile.notif_session_toggle')}</span>
-                            </div>
-                            <p className="text-xs text-slate-400 ml-8">{t('profile.notif_session_desc')}</p>
-                        </div>
-                        <button
-                            onClick={() => toggleNotifSession()}
-                            className={`relative w-11 h-6 rounded-full transition-colors ${
-                                (profile?.notif_session_enabled ?? true) ? 'bg-primary' : 'bg-slate-200'
-                            }`}
-                        >
-                            <div
-                                className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-                                    (profile?.notif_session_enabled ?? true) ? 'translate-x-5' : 'translate-x-0'
-                                }`}
-                            />
-                        </button>
-                    </div>
-                )}
 
                 <div
                     onClick={() => setIsPremiumOpen(true)}
