@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
 status: executing
-stopped_at: Roadmap v1.3.0 créée, en attente d'approbation
-last_updated: "2026-10-10T15:11:10.023Z"
-last_activity: 2026-10-10 -- Phase 01 execution started
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-10-10T15:18:31.224Z"
+last_activity: 2026-10-10
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 2
   percent: 0
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-10-10)
 ## Current Position
 
 Phase: 01 (Retrait des Sessions & des notifications push) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 01
-Last activity: 2026-10-10 -- Phase 01 execution started
+Plan: 2 of 4
+Status: Ready to execute
+Last activity: 2026-10-10
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
@@ -52,6 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: —
 
 *Updated after each plan completion*
+| Phase 01 P03 | 2 min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,8 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 - Phase 3 : mesure baseline sur device **avant** toute optimisation (FLUID-01 conditionne FLUID-02..04)
 - Numérotation remise à 1 ; phases 1.2.0 archivées dans `.planning/archive/v1.2.0-refactor-ui-ux-perf/`
 - Pas d'infra de test : validation par recette manuelle sur device (iOS + Android) à chaque phase
+- [Phase 01]: 01-03 : modifications Xcode 27 de l'utilisateur committées à part (chore(ios)) avant toute édition native
+- [Phase 01]: 01-03 : prompt de localisation iOS = « Updock uses your location to show nearby pumpfoil spots. »
 
 ### Pending Todos
 
@@ -105,6 +108,6 @@ Voir `.planning/todos/` :
 
 ## Session Continuity
 
-Last session: 2026-10-10
-Stopped at: Roadmap v1.3.0 créée, en attente d'approbation
+Last session: 2026-10-10T15:18:24.268Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None

@@ -42,7 +42,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-03-PLAN.md — Natif : commit Xcode préalable, retrait atomique Firebase Messaging iOS/Android, entitlements + Info.plist (wave 2)
+- [x] 01-03-PLAN.md — Natif : commit Xcode préalable, retrait atomique Firebase Messaging iOS/Android, entitlements + Info.plist (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -88,6 +88,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Retrait des Sessions & des notifications push | 1/4 | In Progress|  |
+| 1. Retrait des Sessions & des notifications push | 2/4 | In Progress|  |
 | 2. Review complète du code | 0/TBD | Not started | - |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |
