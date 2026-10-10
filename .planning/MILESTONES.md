@@ -24,6 +24,23 @@ Artefacts archivés dans `.planning/archive/v1.1.3-community-features/`.
 
 ---
 
-## 1.2.0 — Refactor UI/UX & Performance (en cours)
+## 1.2.0 — Refactor UI/UX & Performance (livré)
+
+Refactor interne sans nouvelle feature utilisateur, zéro régression.
+
+**Phases livrées :**
+- **Phase 1 — Audit & Design System** : audit chiffré (baseline gzip JS ≈504 kB), tokens centralisés, 5 composants maîtres (`src/ui/`)
+- **Phase 2 — Navigation & Vue Carte / Spots** : adoption du DS sur la nav, optimisation rendu/markers/cache de la carte
+- **Phase 3 — Fiches Détaillées & Profils** : SpotDetail/Profile/CommunityStats migrés vers le DS, lazy loading des médias
+- **Phase 4 — Formulaires & Interactions** : formulaires et favoris migrés vers Input/Button/Modal, validation client, fin des `alert()` natifs
+- **Phase 5 — Recette globale & nettoyage final** : hooks de contexts dédiés, lint vert, code mort/deps nettoyés, bundle eager 504 → ≈217 kB gzip (−57 %), plateforme Android ajoutée
+
+**Après le milestone :** quick tasks emails « 100 spots », puis (sept. 2026) icône Android, correctif liste « à proximité » en cas de refus de localisation, page publique de suppression de compte, CI Xcode Cloud. App publiée sur iOS et Android.
+
+Artefacts archivés dans `.planning/archive/v1.2.0-refactor-ui-ux-perf/`.
+
+---
+
+## v1.3.0 — Nettoyage & Fluidité (en cours)
 
 Voir `.planning/PROJECT.md` (Current Milestone) et `.planning/ROADMAP.md`.

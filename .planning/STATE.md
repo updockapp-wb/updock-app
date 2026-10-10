@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: 1.2.0
-milestone_name: Refactor UI/UX & Performance
-status: milestone_complete
-stopped_at: Milestone complete (Phase 5 was final phase)
-last_updated: 2026-07-31T21:54:20.731Z
-last_activity: 2026-08-01 - Completed quick task 260801-opg: Préparer deux emails: 1) un email de remerciement/annonce à tous les utilisateurs quand on atteint 100 spots ajoutés sur l'app, avec quelques chiffres et une demande de notation App Store/Play Store. 2) un email personnalisé pour chaque utilisateur ayant ajouté des spots, listant ses spots ajoutés et lui demandant d'ajouter des photos.
+milestone: v1.3.0
+milestone_name: Nettoyage & Fluidité
+status: planning
+last_updated: "2026-10-10T06:51:07.495Z"
+last_activity: 2026-10-10
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 26
-  completed_plans: 26
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -25,12 +24,10 @@ See: .planning/PROJECT.md (updated 2026-07-28)
 
 ## Current Position
 
-Phase: 5
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-07-31
-
-Progress: [██████████] 100%
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-10-10 — Milestone v1.3.0 started
 
 ## Performance Metrics
 
