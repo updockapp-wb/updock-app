@@ -35,9 +35,17 @@ Numérotation remise à 1 (`--reset-phase-numbers`) : les phases du milestone 1.
 **Plans**: 4 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 01-01-PLAN.md — Backend Supabase : inventaire prod, migration 008 (trigger + cron), suppression des Edge Functions, snapshot avant/après (wave 1)
 - [ ] 01-02-PLAN.md — Front web : retrait Sessions + NotificationsContext + 31 clés i18n fr/en (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 01-03-PLAN.md — Natif : commit Xcode préalable, retrait atomique Firebase Messaging iOS/Android, entitlements + Info.plist (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 01-04-PLAN.md — Clôture todo/debug + checklist de recette, ancien build store d'abord puis nouveau build iPhone + Android (wave 3)
 
 ### Phase 2: Review complète du code
