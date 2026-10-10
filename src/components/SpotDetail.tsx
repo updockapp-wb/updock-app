@@ -1,4 +1,4 @@
-import { X, Heart, Wind, Waves, MapPin, ChevronLeft, ChevronRight, Share2, Star, MessageSquare, Calendar, Lock, Pencil, Save, Plus, Trash2, User as UserIcon } from 'lucide-react';
+import { X, Heart, Wind, Waves, MapPin, ChevronLeft, ChevronRight, Share2, Star, MessageSquare, Lock, Pencil, Save, Plus, Trash2, User as UserIcon } from 'lucide-react';
 import { type Spot, type StartType } from '../data/spots';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFavorites } from '../context/useFavorites';
@@ -13,10 +13,7 @@ import Input from '../ui/Input';
 import ReviewForm from './ReviewForm';
 import { type Review } from './ReviewForm';
 import ReviewList from './ReviewList';
-import SessionForm from './SessionForm';
-import SessionList from './SessionList';
 import { useAuth } from '../context/useAuth';
-import { useSessions } from '../context/useSessions';
 import { useSpots } from '../context/useSpots';
 import { supabase } from '../lib/supabase';
 
@@ -30,8 +27,6 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
     const { toggleFavorite, isFavorite } = useFavorites();
     const { t, language } = useLanguage();
     const { user } = useAuth();
-    const { sessions, isLoadingSessions, fetchSessionsForSpot } = useSessions();
-    const sessionCount = sessions.length;
     const [isImageOpen, setIsImageOpen] = useState(false);
     const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
     const [snap, setSnap] = useState<number | string | null>(0.35);
@@ -44,7 +39,7 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
         window.addEventListener('resize', check);
         return () => window.removeEventListener('resize', check);
     }, []);
-    const [activeTab, setActiveTab] = useState<'info' | 'reviews' | 'sessions'>('info');
+    const [activeTab, setActiveTab] = useState<'info' | 'reviews'>('info');
     const [reviews, setReviews] = useState<Review[]>([]);
     const [userReview, setUserReview] = useState<Review | null>(null);
     const [isLoadingReviews, setIsLoadingReviews] = useState(false);
@@ -87,8 +82,6 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
         setAvgRating(null);
         setReviewCount(0);
 
-        fetchSessionsForSpot(spot.id);
-
         const fetchReviews = async () => {
             setIsLoadingReviews(true);
             const { data, error } = await supabase
@@ -119,9 +112,9 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
         };
 
         fetchReviews();
-        // On ne relance le fetch (reviews + sessions) qu'au changement de spot ou d'utilisateur.
-        // fetchSessionsForSpot vient du SessionsContext (non mémoïsé) et `spot` est stable tant que
-        // son id ne change pas : dépendre des primitives évite une boucle de fetch.
+        // On ne relance le fetch des avis qu'au changement de spot ou d'utilisateur.
+        // `spot` est stable tant que son id ne change pas : dépendre des primitives
+        // (spot?.id, user?.id) évite une boucle de fetch.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [spot?.id, user?.id]);
 
@@ -395,20 +388,6 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                             </span>
                         )}
                     </button>
-                    <button
-                        onClick={() => setActiveTab('sessions')}
-                        className={`flex items-center gap-1 text-sm font-bold rounded-full px-4 py-2 transition-colors ${
-                            activeTab === 'sessions'
-                                ? 'bg-sky-100 text-sky-700'
-                                : 'text-slate-400 hover:text-slate-600'
-                        }`}
-                    >
-                        <Calendar size={14} />
-                        {t('spot.tab_sessions')}
-                        {sessionCount > 0 && (
-                            <span className="text-xs bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full">{sessionCount}</span>
-                        )}
-                    </button>
                 </div>
 
                 {activeTab === 'info' && (
@@ -538,28 +517,6 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                             isLoading={isLoadingReviews}
                             currentUserId={user?.id}
                         />
-                    </div>
-                )}
-
-                {activeTab === 'sessions' && (
-                    <div>
-                        {user ? (
-                            <SessionForm
-                                spotId={spot.id}
-                                onSessionCreated={() => fetchSessionsForSpot(spot.id)}
-                            />
-                        ) : (
-                            <button
-                                onClick={() => onOpenAuth?.()}
-                                className="w-full mb-4 py-3 bg-background border border-slate-200 rounded-xl text-sm font-bold text-muted hover:bg-slate-100 transition-colors flex items-center justify-center gap-2"
-                            >
-                                {t('session.create')}
-                                <Lock size={14} className="text-slate-400" />
-                            </button>
-                        )}
-                        <div className="mt-4">
-                            <SessionList sessions={sessions} isLoading={isLoadingSessions} />
-                        </div>
                     </div>
                 )}
             </div>
