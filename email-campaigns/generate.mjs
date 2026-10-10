@@ -29,8 +29,13 @@ const STATIC_SPOTS_FILE = join(REPO_ROOT, 'src/data/spots.ts');
 const SPOTS_THRESHOLD = 100;
 
 // --- Chargement .env maison (zéro dépendance) ---------------------------------
+// .env.local (gitignoré) d'abord : c'est là que vit SUPABASE_SERVICE_ROLE_KEY, car
+// .env est versionné (Xcode Cloud en a besoin pour les VITE_*). Première valeur gagne.
 function loadDotEnv() {
-  const envPath = join(REPO_ROOT, '.env');
+  for (const name of ['.env.local', '.env']) loadEnvFile(join(REPO_ROOT, name));
+}
+
+function loadEnvFile(envPath) {
   if (!existsSync(envPath)) return;
   const raw = readFileSync(envPath, 'utf8');
   for (const line of raw.split('\n')) {

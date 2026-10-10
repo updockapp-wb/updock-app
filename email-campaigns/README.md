@@ -23,7 +23,7 @@ email-campaigns/
 ## Prérequis
 
 1. **Node** (le repo tourne déjà en ESM, `@supabase/supabase-js` est déjà installé — aucune install).
-2. **`SUPABASE_SERVICE_ROLE_KEY`** dans le fichier `.env` à la racine du repo.
+2. **`SUPABASE_SERVICE_ROLE_KEY`** dans le fichier `.env.local` à la racine du repo.
 
 ### Pourquoi la clé `service_role` ?
 
@@ -32,8 +32,9 @@ Les emails des contributeurs vivent dans `auth.users`, accessibles uniquement vi
 RLS** : elle est sensible.
 
 - **Où la trouver** : Supabase Dashboard → Project Settings → API → secret `service_role`.
-- **Où la mettre** : ajoutez dans `./.env` (déjà gitignoré) la ligne
-  `SUPABASE_SERVICE_ROLE_KEY=<la clé>`. `VITE_SUPABASE_URL` y est déjà.
+- **Où la mettre** : ajoutez dans `./.env.local` (gitignoré) la ligne
+  `SUPABASE_SERVICE_ROLE_KEY=<la clé>`. Surtout pas dans `./.env` : ce fichier est versionné
+  (Xcode Cloud en a besoin pour les `VITE_*`). `VITE_SUPABASE_URL` est lu depuis `./.env`.
 - **Ne jamais** la commiter. `.env.example` ne contient que des placeholders vides.
 
 ## Lancer le script
