@@ -390,22 +390,26 @@ git rm App/GoogleService-Info.plist
 | A6 | Un appareil avec le build store 1.2.1 est disponible pour la recette (iOS et/ou Android) | Recette | CLEAN-04 non vérifiable sur device → à confirmer avec l'utilisateur au début du plan 04 |
 | A7 | Le texte de remplacement des chaînes de localisation iOS (« nearby pumpfoil spots ») et de `anon_profile.subtitle` convient | Front/Natif | Cosmétique ; ajustable en recette |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **État exact de la prod Supabase (trigger, fonction, jobs, Edge Functions)**
    - Connu : définitions du repo + historique de debug.
    - Inconnu : noms/définitions effectifs (non interrogés pendant la recherche — pas d'accès MCP Supabase dans cet agent, et aucun usage du jeton personnel stocké dans `.claude/settings.json`).
    - Recommandation : tâche 1 du plan 01 = requêtes d'inventaire (section Validation), résultats consignés dans le SUMMARY.
+   - RESOLVED: plan 01-01 Task 1 (inventaire prod en lecture seule + `01-PROD-SNAPSHOT.md`) ; noms de la migration 008 tirés de cet inventaire.
 
 2. **Toolchain Android absente de ce Mac**
    - Connu : pas de JDK (`java_home` vide), pas de `~/Library/Android/sdk`, pas d'Android Studio ; pourtant `android/app/build/` existe (build antérieur).
    - Recommandation : checkpoint humain « builder et lancer sur Android » (Android Studio réinstallé ou autre machine) ; ne pas bloquer le reste de la phase dessus.
+   - RESOLVED: build et lancement Android déplacés dans le checkpoint de recette device du plan 01-04 Task 3 ; le plan 01-03 vérifie seulement la régénération gradle par `cap sync`.
 
 3. **`ci_scripts/` à la racine du repo alors que le workspace est `ios/App/`**
    - Apple exige `ci_scripts` au même niveau que le `.xcodeproj`/`.xcworkspace` [CITED: developer.apple.com/documentation/xcode/writing-custom-build-scripts]. Le post-clone pourrait donc ne pas s'exécuter sur Xcode Cloud.
    - Hors périmètre Phase 1 (préexistant) ; à signaler à l'utilisateur / Phase 3 (release). Confiance : MEDIUM.
+   - RESOLVED: reporté hors phase — à traiter en Phase 3 (release), signalé à l'utilisateur.
 
 4. **Métadonnées App Store / Play Store** (description, captures, App Privacy « Device ID / identifiants » éventuellement déclarés pour les push) peuvent mentionner sessions/notifications — hors repo, à traiter avec REL-01 (Phase 3).
+   - RESOLVED: reporté à REL-01 (Phase 3).
 
 ## Environment Availability
 
