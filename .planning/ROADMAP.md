@@ -1,8 +1,8 @@
-# Roadmap: Updock — 1.2.0 Refactor UI/UX & Performance
+# Roadmap: Updock — v1.3.0 Nettoyage & Fluidité
 
 ## Overview
 
-Ce milestone est un refactor interne : aucune nouvelle fonctionnalité utilisateur, zéro régression fonctionnelle. On part d'un audit chiffré et de la construction d'un design system centralisé (tokens + composants maîtres), puis on adopte ce design system écran par écran de façon incrémentale — navigation et carte, fiches détaillées et profils, formulaires et interactions — en optimisant la performance à chaque étape. Le milestone se clôt par un nettoyage global (code mort, dépendances, gestion d'état), une réduction mesurée du bundle et une recette manuelle de non-régression. Chaque phase valide un périmètre cohérent, un module à la fois, avec la checklist de flux critiques comme filet de sécurité permanent.
+Ce milestone allège et fluidifie une app déjà en production sur l'App Store et le Play Store. On commence par retirer la feature Sessions et les notifications push qui n'existaient que pour elle : le front est entièrement supprimé, le backend est *désactivé* sans être supprimé (tables conservées) pour que les versions déjà installées continuent de fonctionner. Une fois ce code parti, on repasse sur tout le code restant, zone par zone (carte, ajout de spot, fiches/avis, profil/auth, admin, contexts/données), pour éliminer le code mort, les écarts au design system et les re-renders/requêtes superflus. Enfin, on s'attaque au lag de la carte juste après l'ouverture — en mesurant d'abord sur device, puis en optimisant — et on clôt le milestone par une release store sur iOS et Android. Pas d'infra de test : chaque phase se valide par une recette manuelle sur device, avec zéro régression sur tout ce qui reste.
 
 ## Phases
 
@@ -11,181 +11,69 @@ Ce milestone est un refactor interne : aucune nouvelle fonctionnalité utilisate
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-Numérotation remise à 1 : les phases v1.1.3 (01→09) sont archivées dans `.planning/archive/v1.1.3-community-features/`.
+Numérotation remise à 1 (`--reset-phase-numbers`) : les phases du milestone 1.2.0 (1→5) sont archivées dans `.planning/archive/v1.2.0-refactor-ui-ux-perf/` ; `.planning/phases/` repart vide.
 
-- [x] **Phase 1: Audit & Design System** - Audit d'architecture chiffré + tokens centralisés + composants maîtres réutilisables (completed 2026-07-28)
-- [x] **Phase 2: Navigation & Vue Carte / Spots** - Adoption du design system sur la nav + optimisation rendu/markers/cache de la carte (completed 2026-07-29)
-- [x] **Phase 3: Fiches Détaillées & Profils** - Harmonisation UI des fiches et profils + lazy loading des médias (completed 2026-07-30)
-- [x] **Phase 4: Formulaires & Interactions** - Harmonisation UI des formulaires/favoris + validation et gestion d'erreurs robustes (completed 2026-07-31)
-- [x] **Phase 5: Recette globale & nettoyage final** - Suppression code mort/deps, homogénéisation d'état, réduction bundle, non-régression (completed 2026-07-31)
+- [ ] **Phase 1: Retrait des Sessions & des notifications push** - Front Sessions/push supprimé, backend désactivé sans suppression, anciennes versions toujours fonctionnelles
+- [ ] **Phase 2: Review complète du code** - Relecture zone par zone : code mort, cohérence design system, re-renders et requêtes superflus, stats pays
+- [ ] **Phase 3: Fluidité au démarrage & release** - Baseline mesurée sur device, carte fluide dès l'ouverture, cache local des spots, release App Store + Play Store
 
 ## Phase Details
 
-### Phase 1: Audit & Design System
+### Phase 1: Retrait des Sessions & des notifications push
 
-**Goal**: Établir la fondation du refactor : une photographie chiffrée de l'existant et un design system centralisé (tokens + composants maîtres) prêt à être adopté par les phases suivantes.
+**Goal**: L'app ne contient plus aucune trace de la feature Sessions ni des notifications push, côté utilisateur comme côté code, tandis que le backend est désactivé sans suppression de données — les versions déjà installées continuent de fonctionner normalement.
 **Depends on**: Nothing (first phase)
-**Requirements**: DS-01, DS-02, DS-03
+**Requirements**: CLEAN-01, CLEAN-02, CLEAN-03, CLEAN-04, CLEAN-05
 **Success Criteria** (what must be TRUE):
 
-  1. Un document d'audit d'architecture existe et décrit l'état actuel (structure, dépendances, dette, incohérences UI) avec des cibles de performance et de bundle chiffrées servant de baseline.
-  2. Un fichier de tokens unique centralise couleurs, typographie, espacements, rayons et ombres.
-  3. Les composants maîtres réutilisables Button, Card, Input, Modal et Header existent avec leurs variantes et consomment les tokens (aucune valeur de design en dur dans ces composants).
-  4. Les tokens sont extraits des valeurs de design réellement présentes dans l'app existante — l'apparence des écrans reste inchangée (harmonisation de l'existant, pas de rebranding).
+  1. Sur iPhone et Android, l'utilisateur ne voit plus aucune trace des sessions (fiche spot, carte, profil, formulaire d'ajout), et le code ne contient plus de composant, context, hook ni clé de traduction fr/en liés aux sessions.
+  2. Après installation fraîche comme après mise à jour, l'app ne demande plus la permission de notifications, le Profil n'affiche plus de bloc Notifications, et les builds iOS et Android compilent et se lancent sans Firebase Messaging ni `NotificationsContext`.
+  3. Une session créée depuis une ancienne version installée ne déclenche plus aucune notification ni rappel : le trigger `on_session_insert_notify` et le cron `send-session-reminders` sont désactivés, les Edge Functions de session ne sont plus déployées.
+  4. Les tables sessions et push tokens sont intactes (schéma, données, RLS), et une version store déjà installée (avec sessions) s'ouvre, affiche les spots et ses écrans Sessions sans erreur.
+  5. Le todo « push notifications iPhone » et les sessions de debug FCM/webhook sont clos comme sans objet, et la checklist de recette manuelle (carte, spots, ajout, favoris, avis, profils, admin, stats) passe à 100 % sur device — zéro régression.
 
-**Plans**: 6 plans (4 waves)
-Plans:
-**Wave 1**
+**Plans**: TBD
 
-- [x] 01-01-PLAN.md — Baseline oracle & audit env gate (audit dir, Chrome preflight, before-screenshots) [Wave 1]
-- [x] 01-02-PLAN.md — Architecture audit DS-03 (bundle/deps/perf baseline + 01-AUDIT.md) [Wave 1]
+### Phase 2: Review complète du code
 
-**Wave 2** *(blocked on Wave 1 completion)*
-
-- [x] 01-03-PLAN.md — Token canonicalization DS-01 (src/index.css) [Wave 2]
-
-**Wave 3** *(blocked on Wave 2 completion)*
-
-- [x] 01-04-PLAN.md — Master components: Modal + Input + Button [Wave 3]
-- [x] 01-05-PLAN.md — Master components: Card + Header [Wave 3]
-
-**Wave 4** *(blocked on Wave 3 completion)*
-
-- [x] 01-06-PLAN.md — AuthModal proof migration D-09 [Wave 4]
-
-**UI hint**: yes
-
-### Phase 2: Navigation & Vue Carte / Spots
-
-**Goal**: Migrer la navigation globale et la vue Carte vers le design system, et éliminer les re-renders et fuites mémoire de l'écran le plus critique de l'app.
-**Depends on**: Phase 1
-**Requirements**: NAV-01, MAP-01, MAP-02, PERF-01
+**Goal**: Chaque zone du code restant a été relue et nettoyée — plus de code mort ni de dépendances orphelines, un design system appliqué de façon cohérente, pas de re-renders ni de requêtes Supabase inutiles — sans changement de comportement pour l'utilisateur.
+**Depends on**: Phase 1 (ne pas relire du code destiné à être supprimé)
+**Requirements**: REVIEW-01, REVIEW-02, REVIEW-03, REVIEW-04, REVIEW-05
 **Success Criteria** (what must be TRUE):
 
-  1. La navigation globale et la bottom bar utilisent les composants et tokens du design system, sans changement de comportement pour l'utilisateur.
-  2. Au React Profiler, les markers de la carte ne se re-render plus quand leurs données n'ont pas changé (mémoïsation vérifiée avant/après).
-  3. Le cache/médias de la vue Carte est optimisé (chargement conditionnel) et ne présente plus de fuite mémoire sur les aperçus.
-  4. Les re-renders inutiles des écrans de navigation et de la vue Carte sont éliminés, mesure avant/après à l'appui.
-  5. La checklist de recette manuelle sur carte et navigation passe à 100% — aucune régression fonctionnelle.
+  1. Un relevé de review couvre les 6 zones (carte, ajout de spot, fiches/avis, profil/auth, admin, contexts/données) et chaque constat y porte un statut : corrigé, ou reporté avec sa raison.
+  2. `npm run lint` est vert, knip ne remonte aucun nouveau constat, et aucune dépendance orpheline liée aux sessions/push ne subsiste dans `package.json` ni dans les projets natifs iOS/Android.
+  3. En parcourant tous les écrans restants, aucun style divergent n'apparaît : tokens et composants maîtres (Button, Card, Input, Modal, Header) sont utilisés de façon cohérente.
+  4. Chaque re-render ou requête Supabase superflu repéré pendant la review est éliminé, avec un avant/après consigné (React Profiler ou onglet réseau).
+  5. Dans les stats communauté, chaque spot est rattaché à son vrai pays et aucun emoji drapeau cassé ne s'affiche ; la checklist de recette manuelle passe à 100 % sur device.
 
-**Plans**: 3 plans (2 waves)
-Plans:
-**Wave 0** *(baseline gate — doit précéder tout refactor)*
-
-- [x] 02-01-PLAN.md — Baseline Profiler/mémoire + audit consommateurs Modal [Wave 0]
-
-**Wave 1** *(parallèle, fichiers disjoints — bloqué sur Wave 0)*
-
-- [x] 02-02-PLAN.md — Vue Carte : couleurs markers (MAP_COLORS), split-memoization, fix fuite mémoire aperçus [Wave 1]
-- [x] 02-03-PLAN.md — Navigation & filtres : extension Modal (light/sheet), migration FiltersModal, wiring tokens + mémoïsation nav-shell NavBar/App (PERF-01) [Wave 1]
-
+**Plans**: TBD
 **UI hint**: yes
 
-### Phase 3: Fiches Détaillées & Profils
+### Phase 3: Fluidité au démarrage & release
 
-**Goal**: Harmoniser visuellement la fiche détail spot et l'écran Profil via le design system, et charger leurs médias en lazy loading.
+**Goal**: L'utilisateur peut zoomer et déplacer la carte sans lag dès l'ouverture de l'app, gain mesuré par rapport à une baseline chiffrée sur device, puis la nouvelle version est publiée sur l'App Store et le Play Store.
 **Depends on**: Phase 2
-**Requirements**: UI-01, UI-02, PERF-02
+**Requirements**: FLUID-01, FLUID-02, FLUID-03, FLUID-04, REL-01
 **Success Criteria** (what must be TRUE):
 
-  1. La fiche détail spot utilise exclusivement les composants du design system (Card, Header, Button, Modal).
-  2. L'écran Profil utilise exclusivement les composants du design system.
-  3. Les images et médias des fiches détaillées et des profils sont chargés en lazy loading.
-  4. La checklist de recette manuelle sur fiche spot et profil passe à 100% — comportement utilisateur inchangé.
+  1. Avant toute optimisation, une baseline chiffrée est consignée sur un iPhone et un Android physiques avec un protocole reproductible : temps jusqu'à carte interactive, saccades au zoom/pan dans les premières secondes après lancement à froid.
+  2. Juste après l'ouverture de l'app, l'utilisateur zoome et déplace la carte sans lag perceptible, sur iPhone et Android.
+  3. Au relancement, les spots s'affichent immédiatement depuis un cache local (y compris réseau lent), puis se mettent à jour en arrière-plan sans clignotement ni doublon.
+  4. La mesure après optimisation, faite avec le même protocole, est meilleure que la baseline sur chaque indicateur, et le compromis visuel retenu (globe/relief conservés, différés ou retirés) est validé par l'utilisateur.
+  5. Une nouvelle version est publiée sur l'App Store et le Play Store après une recette de non-régression complète sur les deux OS.
 
-**Plans**: 6 plans (4 waves)
-Plans:
-**Wave 0** *(baseline gate — doit précéder tout refactor)*
+**Plans**: TBD
 
-- [x] 03-01-PLAN.md — Baseline réseau chiffrée (métriques A/B/C) + audit consommateurs Modal + captures AVANT [Wave 0]
-
-**Wave 1** *(parallèle, fichiers disjoints — bloqué sur Wave 0)*
-
-- [x] 03-02-PLAN.md — Extension Modal (3e forme light+center) + migration PremiumModal (Modal + Header + tokens) [Wave 1]
-- [x] 03-03-PLAN.md — Migration Profile + CommunityStatsScreen (Card ×4, Button secondary, wiring tokens) [Wave 1]
-- [x] 03-04-PLAN.md — SpotDetail : wiring tokens + rayons canoniques, coque vaul/layoutId gelés [Wave 1]
-
-**Wave 2** *(bloqué sur 03-04 — fichier SpotDetail partagé)*
-
-- [x] 03-05-PLAN.md — Lazy loading (loading="lazy" ×3 + prefetch voisins ±1 lightbox) + mesure PERF-02 APRÈS [Wave 2]
-
-**Wave 3** *(phase gate — bloqué sur toutes les waves précédentes)*
-
-- [x] 03-06-PLAN.md — Preuve byte-identité CSS + comparaison visuelle 5 surfaces + recette QA-01 device à 100% [Wave 3]
-
-**UI hint**: yes
-
-### Phase 4: Formulaires & Interactions
-
-**Goal**: Migrer les formulaires d'ajout/édition de spot et le système de favoris vers le design system, et fiabiliser la validation des données et la gestion des erreurs API.
-**Depends on**: Phase 3
-**Requirements**: UI-03, ROBUST-01, ROBUST-02
-**Success Criteria** (what must be TRUE):
-
-  1. Les formulaires d'ajout/édition de spot et le système de favoris utilisent les composants du design system (Input, Button, Modal).
-  2. Les formulaires valident les données saisies et affichent des messages d'erreur clairs et cohérents.
-  3. Les appels API en échec sont gérés avec un feedback utilisateur cohérent (loading / erreur / retry), sans crash ni état bloqué.
-  4. La checklist de recette manuelle sur ajout/édition de spot et favoris passe à 100% — aucune régression fonctionnelle.
-
-**Plans**: 6 plans (3 waves)
-Plans:
-**Wave 1** *(fondations, fichiers disjoints)*
-
-- [x] 04-01-PLAN.md — Extension Input (surface light + multiline + maxLength + error) + clés i18n validation/confirmation/favori [Wave 1]
-- [x] 04-02-PLAN.md — Propagation d'erreur contexts : updateSpot rethrow + Toast approve/delete, toggleFavorite Promise rejetante (ROBUST-02) [Wave 1]
-
-**Wave 2** *(migrations formulaires/favoris, fichiers disjoints — bloqué sur Wave 1)*
-
-- [x] 04-03-PLAN.md — AddSpotForm : champs→Input, submit→Button, validation client, confirmation douce pas-de-photo (D-04) [Wave 2]
-- [x] 04-04-PLAN.md — SpotDetail : bouton favori Button iconOnly + toast revert (D-08/D-10), édition inline→Input/Button + validation/erreur inline [Wave 2]
-- [x] 04-05-PLAN.md — AdminDashboard édition→Input/Button + i18n + feedback (D-09) + App.tsx bouton favori liste (D-10) [Wave 2]
-
-**Wave 3** *(phase gate — bloqué sur Wave 2)*
-
-- [x] 04-06-PLAN.md — Checklist recette manuelle 04-QA-CHECKLIST + build/lint verts + recette device 100% (QA-01) [Wave 3]
-
-**UI hint**: yes
-
-### Phase 5: Recette globale & nettoyage final
-
-**Goal**: Clôturer le refactor : supprimer le code mort et les dépendances obsolètes, homogénéiser la gestion d'état, réduire le bundle sous la cible baseline, et valider la non-régression globale.
-**Depends on**: Phase 4
-**Requirements**: CODE-01, CODE-02, PERF-03, QA-01
-**Success Criteria** (what must be TRUE):
-
-  1. Le code mort et les dépendances obsolètes/inutilisées sont identifiés puis supprimés du projet.
-  2. La gestion d'état est homogénéisée — les contexts/providers suivent des patterns cohérents.
-  3. La taille des bundles est réduite par rapport à la baseline de DS-03 et atteint la cible chiffrée.
-  4. La checklist des flux critiques (carte, fiche spot, favoris, avis, session, ajout/édition spot, profil, auth) passe à 100% en test manuel mobile — zéro régression fonctionnelle sur l'ensemble du milestone.
-
-**Plans**: 5 plans (4 waves)
-Plans:
-**Wave 1** *(fondations, fichiers disjoints)*
-
-- [x] 05-01-PLAN.md — Split des 7 contexts (use{Name}.ts) + lint 100% vert (CODE-02, CODE-01) [Wave 1]
-- [x] 05-02-PLAN.md — Code mort + deps : delete test-fcm.mjs, add geojson, disposition knip (CODE-01) [Wave 1]
-
-**Wave 2** *(bloqué sur 05-01 — fichiers contexts partagés)*
-
-- [x] 05-03-PLAN.md — Harmonisation erreurs D-05 (rethrow/Toast/Modal) + fix cacheSpotImages D-02 (CODE-02, CODE-01) [Wave 2]
-
-**Wave 3** *(bloqué sur 05-03 — Profile.tsx partagé)*
-
-- [x] 05-04-PLAN.md — Code-splitting Map/AdminDashboard/PremiumModal + Error Boundary + mesure bundle (PERF-03) [Wave 3]
-
-**Wave 4** *(phase gate — bloqué sur toutes les waves)*
-
-- [x] 05-05-PLAN.md — Checklist recette globale + gate lint/build/cap sync + recette device iOS+Android 100% (QA-01) [Wave 4]
+**Contexte (pistes, non prescriptives) :** suspects du lag — projection globe + terrain 3D (`mapbox-dem`, exaggeration 1.5) sur mapbox-gl v2 dans la WebView Capacitor, et chargement initial des données. Leviers possibles — terrain différé ou désactivé sur mobile, cache local des spots, montée vers mapbox-gl v3. Le choix se fait **après** la baseline FLUID-01. Phase candidate à une recherche ciblée (impact du terrain/globe en WebView, coût/risque de la migration mapbox-gl v3).
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Audit & Design System | 6/6 | Complete   | 2026-07-28 |
-| 2. Navigation & Vue Carte / Spots | 3/3 | Complete   | 2026-07-29 |
-| 3. Fiches Détaillées & Profils | 6/6 | Complete   | 2026-07-30 |
-| 4. Formulaires & Interactions | 6/6 | Complete   | 2026-07-31 |
-| 5. Recette globale & nettoyage final | 5/5 | Complete    | 2026-07-31 |
+| 1. Retrait des Sessions & des notifications push | 0/TBD | Not started | - |
+| 2. Review complète du code | 0/TBD | Not started | - |
+| 3. Fluidité au démarrage & release | 0/TBD | Not started | - |

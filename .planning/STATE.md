@@ -3,10 +3,10 @@ gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
 status: planning
-last_updated: "2026-10-10T06:51:07.495Z"
+last_updated: "2026-10-10T07:30:00.000Z"
 last_activity: 2026-10-10
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,23 +17,25 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-28)
+See: .planning/PROJECT.md (updated 2026-10-10)
 
-**Core value:** Trouver et découvrir des spots de pumpfoil partout dans le monde — simplicité et beauté avant tout.
-**Current focus:** Milestone complete
+**Core value:** Les spots, avant tout. Trouver et découvrir des spots de pumpfoil partout dans le monde — tout le reste est secondaire.
+**Current focus:** Phase 1 — Retrait des Sessions & des notifications push
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-10-10 — Milestone v1.3.0 started
+Phase: 1 of 3 (Retrait des Sessions & des notifications push)
+Plan: — (phase non planifiée)
+Status: Ready to plan
+Last activity: 2026-10-10 — Roadmap v1.3.0 créée (3 phases, 15/15 requirements mappés)
+
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed (1.2.0): 0
+- Total plans completed (v1.3.0): 0
 - Average duration: —
 - Total execution time: —
 
@@ -41,10 +43,7 @@ Last activity: 2026-10-10 — Milestone v1.3.0 started
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Audit & Design System | 0/TBD | — | — |
-| 01 | 6 | - | - |
-| 04 | 6 | - | - |
-| 5 | 5 | - | - |
+| - | - | - | - |
 
 **Recent Trend:**
 
@@ -55,36 +54,37 @@ Last activity: 2026-10-10 — Milestone v1.3.0 started
 
 ## Accumulated Context
 
-### Roadmap (1.2.0 — 5 phases)
+### Roadmap (v1.3.0 — 3 phases)
 
-- Phase 1 — Audit & Design System : DS-01, DS-02, DS-03
-- Phase 2 — Navigation & Vue Carte / Spots : NAV-01, MAP-01, MAP-02, PERF-01
-- Phase 3 — Fiches Détaillées & Profils : UI-01, UI-02, PERF-02
-- Phase 4 — Formulaires & Interactions : UI-03, ROBUST-01, ROBUST-02
-- Phase 5 — Recette globale & nettoyage final : CODE-01, CODE-02, PERF-03, QA-01
+- Phase 1 — Retrait des Sessions & des notifications push : CLEAN-01, CLEAN-02, CLEAN-03, CLEAN-04, CLEAN-05
+- Phase 2 — Review complète du code : REVIEW-01, REVIEW-02, REVIEW-03, REVIEW-04, REVIEW-05
+- Phase 3 — Fluidité au démarrage & release : FLUID-01, FLUID-02, FLUID-03, FLUID-04, REL-01
 
 ### Decisions
 
 Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le travail courant :
 
-- Milestone 1.2.0 = refactor sans nouvelle feature user — consolider la dette avant d'ajouter des features
-- Numérotation remise à 1 ; phases v1.1.3 (01→09) archivées dans `.planning/archive/v1.1.3-community-features/`
-- Design system construit en Phase 1, adopté écran par écran (Phases 2-4) — tokens extraits de l'existant, pas de rebranding
-- Approche incrémentale imposée : un module/composant à la fois, jamais de balayage global
-- Pas d'infra de test : validation par checklist de recette manuelle mobile (QA-01) après chaque phase
-- Phase 3 : bug de modale masquée derrière le tiroir SpotDetail (isolation:isolate sur #root + portail Vaul) corrigé en gap closure immédiat pendant la recette QA-01 (commit 497f347) — createPortal sur le master Modal
-- [Phase 05]: Recette globale 1.2.0 validee sur relecture de checklist (approbation qualifiee), pas sur execution device scenario-par-scenario
-- [Phase 05]: Plateforme Android ajoutee au repo (npx cap add android) pour la recette D-11 cross-platform
+- Retirer les Sessions (et les push qui n'existaient que pour elles) plutôt que les réparer
+- Backend Sessions désactivé, pas supprimé : tables sessions/push tokens conservées tant que des versions installées les lisent
+- Ordre imposé : retrait → review → fluidité ; la review (Phase 2) ne relit pas du code destiné à disparaître
+- Phase 3 : mesure baseline sur device **avant** toute optimisation (FLUID-01 conditionne FLUID-02..04)
+- Numérotation remise à 1 ; phases 1.2.0 archivées dans `.planning/archive/v1.2.0-refactor-ui-ux-perf/`
+- Pas d'infra de test : validation par recette manuelle sur device (iOS + Android) à chaque phase
 
 ### Pending Todos
 
-Voir `.planning/todos/pending/`.
+Voir `.planning/todos/` :
+
+- `push-notif-no-popup-iphone.md` — à clore comme sans objet en Phase 1 (CLEAN-05)
+- `country-list-incomplete-other-emoji.md` — traité en Phase 2 (REVIEW-05)
 
 ### Blockers/Concerns
 
-- **Zéro régression** : 100% des fonctionnalités existantes doivent rester intactes ; la checklist QA-01 est le filet de sécurité de chaque phase.
-- **Baseline chiffrée (DS-03)** : PERF-03 dépend d'une baseline bundle/perf établie en Phase 1 — sans elle, la cible de réduction n'est pas mesurable.
-- **Types de spot en JSON string** : fragile ; hors scope mais à surveiller lors des modifications de formulaires (Phase 4).
+- **App en production** : les anciennes versions installées lisent encore les tables sessions/push tokens — ne rien supprimer côté base ; vérifier une version store installée après la désactivation du backend (CLEAN-04).
+- **Retrait natif de Firebase Messaging** : toucher aux projets iOS (Podfile/SPM, AppDelegate, entitlements) et Android (google-services) sans casser les builds ni la CI Xcode Cloud.
+- **Zéro régression** : carte, spots, ajout, favoris, avis, profils, admin, stats doivent rester intacts ; la checklist de recette manuelle est le filet de sécurité de chaque phase.
+- **Fluidité (Phase 3)** : suspects = globe + terrain 3D (mapbox-dem, exaggeration 1.5) sur mapbox-gl v2 en WebView, chargement initial des données ; une éventuelle montée vers mapbox-gl v3 est un changement à risque à évaluer après la baseline.
+- **Types de spot en JSON string** : fragile ; hors scope, à surveiller pendant la review.
 
 ### Quick Tasks Completed
 
@@ -98,12 +98,12 @@ Voir `.planning/todos/pending/`.
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| Bug | Notifications push session non reçues sur iPhone (webhook OK, tokens manquants) | Reporté (hors milestone) | Clôture v1.1.3 |
-| Env | cap doctor/sync requièrent Node >=22 | ✅ Résolu (env courant Node v26, `npx cap sync` iOS OK au 2026-07-31) | v1.1.3 |
-| Platform | Plateforme Android absente du repo (`ios/` seul) — recette D-11 Android exige d'abord `npx cap add android` | ✅ Résolu (Android ajouté au repo au 05-05, `cap sync` iOS + Android OK) | 2026-07-31 |
+| Bug | Notifications push session non reçues sur iPhone (webhook OK, tokens manquants) | Sans objet en v1.3.0 — clôture prévue en Phase 1 (CLEAN-05) | Clôture v1.1.3 |
+| Future | Suppression définitive des tables sessions / push tokens | Reporté — quand plus aucune version installée ne les lit | v1.3.0 |
+| Future | Refactor du type de spot stocké en JSON string | Reporté | v1.1.3 |
 
 ## Session Continuity
 
-Last session: 2026-07-31T20:38:24.291Z
-Stopped at: Phase 5 context gathered
+Last session: 2026-10-10
+Stopped at: Roadmap v1.3.0 créée, en attente d'approbation
 Resume file: None

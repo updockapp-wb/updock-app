@@ -54,21 +54,22 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| CLEAN-01 | — | Pending |
-| CLEAN-02 | — | Pending |
-| CLEAN-03 | — | Pending |
-| CLEAN-04 | — | Pending |
-| CLEAN-05 | — | Pending |
-| REVIEW-01 | — | Pending |
-| REVIEW-02 | — | Pending |
-| REVIEW-03 | — | Pending |
-| REVIEW-04 | — | Pending |
-| REVIEW-05 | — | Pending |
-| FLUID-01 | — | Pending |
-| FLUID-02 | — | Pending |
-| FLUID-03 | — | Pending |
-| FLUID-04 | — | Pending |
-| REL-01 | — | Pending |
+| CLEAN-01 | Phase 1 | Pending |
+| CLEAN-02 | Phase 1 | Pending |
+| CLEAN-03 | Phase 1 | Pending |
+| CLEAN-04 | Phase 1 | Pending |
+| CLEAN-05 | Phase 1 | Pending |
+| REVIEW-01 | Phase 2 | Pending |
+| REVIEW-02 | Phase 2 | Pending |
+| REVIEW-03 | Phase 2 | Pending |
+| REVIEW-04 | Phase 2 | Pending |
+| REVIEW-05 | Phase 2 | Pending |
+| FLUID-01 | Phase 3 | Pending |
+| FLUID-02 | Phase 3 | Pending |
+| FLUID-03 | Phase 3 | Pending |
+| FLUID-04 | Phase 3 | Pending |
+| REL-01 | Phase 3 | Pending |
 
 ---
 *Requirements defined: 2026-10-10*
+*Last updated: 2026-10-10 — traçabilité remplie à la création du roadmap (15/15 mappés)*
