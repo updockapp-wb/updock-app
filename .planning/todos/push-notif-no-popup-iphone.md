@@ -4,6 +4,7 @@ area: notifications
 priority: high
 captured: 2026-05-24
 status: active
+resolves_phase: 1
 ---
 
 ## Symptome

@@ -4,6 +4,7 @@ area: community-stats
 priority: low
 captured: 2026-07-29
 status: active
+resolves_phase: 2
 ---
 
 ## Symptome
