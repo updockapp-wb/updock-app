@@ -2,7 +2,7 @@
 phase: 1
 slug: retrait-des-sessions-des-notifications-push
 status: draft
-nyquist_compliant: false
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-10-10
 ---
@@ -43,7 +43,18 @@ created: 2026-10-10
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| — | — | — | — | — | — | — | — | — | ⬜ pending |
+| 01-01-T1 | 01 | 1 | CLEAN-03, CLEAN-04 | T-01-01, T-01-02, T-01-03 | 008 limitée à trigger/fonction/cron ; snapshot sans secret | assertion grep | grep 008 (DROP TRIGGER, cron.unschedule, 0 DROP TABLE/COLUMN/POLICY hors commentaires) + grep anti-secret sur 01-PROD-SNAPSHOT.md | ❌ créé par la tâche | ⬜ pending |
+| 01-01-T2 | 01 | 1 | CLEAN-03 | T-01-01 | Application prod uniquement sur approbation | checkpoint [BLOCKING] | — (vérifié par 01-01-T3) | n/a | ⬜ pending |
+| 01-01-T3 | 01 | 1 | CLEAN-03, CLEAN-04 | T-01-01, T-01-05, T-01-06 | 0 trigger/fonction/job ; comptes, policies, FK identiques ; clé de service supprimée | SQL + assertion | snapshot « Après migration » + `test ! -e supabase/functions/...` + `npx knip --no-progress` sans Edge Function | ✅ | ⬜ pending |
+| 01-02-T1 | 02 | 1 | CLEAN-01 | T-01-09 | AuthContext intact | build + grep | `npx tsc -b && npx eslint src` + grep symboles sessions vide | ✅ | ⬜ pending |
+| 01-02-T2 | 02 | 1 | CLEAN-02 | T-01-07, T-01-08 | Plus de requestPermissions ni d'upsert push_tokens | build + grep | `npx tsc -b && npx eslint src` + grep `FirebaseMessaging\|push_tokens\|notif_session` vide dans src | ✅ | ⬜ pending |
+| 01-02-T3 | 02 | 1 | CLEAN-01 | — | — | script + build | script Python i18n + `npm run build` + `! grep -lE "FirebaseMessaging\|@capacitor-firebase" dist/assets/*.js` | ✅ | ⬜ pending |
+| 01-03-T1 | 03 | 2 | CLEAN-02 | T-01-14, T-01-15 | Travail Xcode préservé ; .mcp.json/audit non suivis | git | `git diff --quiet HEAD -- <3 fichiers ios>` + manifest suivi + commit `chore(ios)` | ✅ | ⬜ pending |
+| 01-03-T2 | 03 | 2 | CLEAN-02 | T-01-12, T-01-13 | Retrait atomique, locks committés | assertion + build | grep Firebase vide (package.json, AppDelegate, Podfile(.lock), pbxproj, gradle) + `plutil -lint` + `xcodebuild` BUILD SUCCEEDED | ✅ | ⬜ pending |
+| 01-03-T3 | 03 | 2 | CLEAN-01, CLEAN-02 | T-01-11 | Plus d'aps-environment | assertion + build + lancement | `plutil -lint` entitlements/Info.plist + grep + `xcodebuild` + `simctl launch` + `launchctl list` | ✅ | ⬜ pending |
+| 01-04-T1 | 04 | 3 | CLEAN-05 | T-01-21 | — | assertion | todo dans completed/ `status: closed` ; 3 debug dans resolved/ `status: resolved` | ✅ | ⬜ pending |
+| 01-04-T2 | 04 | 3 | CLEAN-01..05 | T-01-18 | Filet automatique consigné | assertion | grep structure 01-QA-CHECKLIST.md + ≥10 `✅ **PASS**`, 0 `❌ **FAIL**` | ❌ créé par la tâche | ⬜ pending |
+| 01-04-T3 | 04 | 3 | CLEAN-01, CLEAN-02, CLEAN-04, CLEAN-05 | T-01-17, T-01-19, T-01-20 | Ancien build testé avant mise à jour | checkpoint device | `grep -qE "^status: (passed\|gaps-found)" 01-QA-CHECKLIST.md` | n/a | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -73,11 +84,11 @@ created: 2026-10-10
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
 - [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
+- [x] No watch-mode flags
 - [ ] Feedback latency < 90s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending

@@ -32,7 +32,13 @@ Numérotation remise à 1 (`--reset-phase-numbers`) : les phases du milestone 1.
   4. Les tables sessions et push tokens sont intactes (schéma, données, RLS), et une version store déjà installée (avec sessions) s'ouvre, affiche les spots et ses écrans Sessions sans erreur.
   5. Le todo « push notifications iPhone » et les sessions de debug FCM/webhook sont clos comme sans objet, et la checklist de recette manuelle (carte, spots, ajout, favoris, avis, profils, admin, stats) passe à 100 % sur device — zéro régression.
 
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Backend Supabase : inventaire prod, migration 008 (trigger + cron), suppression des Edge Functions, snapshot avant/après (wave 1)
+- [ ] 01-02-PLAN.md — Front web : retrait Sessions + NotificationsContext + 31 clés i18n fr/en (wave 1)
+- [ ] 01-03-PLAN.md — Natif : commit Xcode préalable, retrait atomique Firebase Messaging iOS/Android, entitlements + Info.plist (wave 2)
+- [ ] 01-04-PLAN.md — Clôture todo/debug + checklist de recette, ancien build store d'abord puis nouveau build iPhone + Android (wave 3)
 
 ### Phase 2: Review complète du code
 
@@ -74,6 +80,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Retrait des Sessions & des notifications push | 0/TBD | Not started | - |
+| 1. Retrait des Sessions & des notifications push | 0/4 | Planned | - |
 | 2. Review complète du code | 0/TBD | Not started | - |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |
