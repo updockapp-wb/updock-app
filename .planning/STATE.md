@@ -79,7 +79,7 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 
 Voir `.planning/todos/` :
 
-- `push-notif-no-popup-iphone.md` — à clore comme sans objet en Phase 1 (CLEAN-05)
+- ~~`push-notif-no-popup-iphone.md`~~ — clos sans objet le 2026-10-11 (Phase 1, CLEAN-05) → `todos/completed/2026-10-11-push-notif-no-popup-iphone.md`
 - `country-list-incomplete-other-emoji.md` — traité en Phase 2 (REVIEW-05)
 
 ### Blockers/Concerns
@@ -102,7 +102,7 @@ Voir `.planning/todos/` :
 
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| Bug | Notifications push session non reçues sur iPhone (webhook OK, tokens manquants) | Sans objet en v1.3.0 — clôture prévue en Phase 1 (CLEAN-05) | Clôture v1.1.3 |
+| Bug | Notifications push session non reçues sur iPhone (webhook OK, tokens manquants) | Clos sans objet (Phase 1, CLEAN-05) — 2026-10-11 | Clôture v1.1.3 |
 | Future | Suppression définitive des tables sessions / push tokens | Reporté — quand plus aucune version installée ne les lit | v1.3.0 |
 | Future | Refactor du type de spot stocké en JSON string | Reporté | v1.1.3 |
 

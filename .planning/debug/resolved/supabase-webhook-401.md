@@ -4,6 +4,7 @@ status: resolved
 trigger: manual
 created: 2026-05-24
 resolved: 2026-05-24
+resolution: "sans objet — push retirées en v1.3.0 Phase 1"
 ---
 
 # Debug: Supabase Edge Function webhook returning 401

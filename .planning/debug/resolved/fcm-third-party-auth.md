@@ -1,8 +1,10 @@
 ---
-status: awaiting_human_verify
+status: resolved
 trigger: "FCM v1 API returns 401 THIRD_PARTY_AUTH_ERROR despite valid OAuth token"
 created: 2026-05-24T00:00:00Z
 updated: 2026-05-24T00:00:00Z
+resolved: 2026-10-11
+resolution: "sans objet — push retirées en v1.3.0 Phase 1"
 ---
 
 ## Current Focus
