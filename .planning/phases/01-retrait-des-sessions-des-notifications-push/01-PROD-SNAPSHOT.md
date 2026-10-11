@@ -96,4 +96,23 @@
 
 ## Après migration
 
-_(rempli en Task 3)_
+**Date :** 2026-10-11 — migration 008 appliquée par l'utilisateur dans le SQL Editor (`applied-sql-editor`), puis Edge Functions supprimées via le Dashboard (`deleted-dashboard`). Vérification en lecture seule via MCP Supabase.
+
+Résultats bruts : requêtes (2), (3), (4), (5) → aucune ligne ; `list_edge_functions` → `[]` ; requêtes (6) à (9) → identiques à « Avant migration » (13 policies, 6 contraintes, colonne `notif_session_enabled boolean default true`).
+
+| Contrôle | Avant | Après | Statut |
+|----------|-------|-------|--------|
+| Triggers non internes sur public.sessions | 1 (on_session_insert_notify) | 0 | ✅ |
+| Fonction notify_session_created_webhook | 1 | 0 | ✅ |
+| Webhook Dashboard notify-session-created (auth.sessions) | 1 | 0 | ✅ |
+| Job cron send-session-reminders | 1 (actif) | 0 (cron.job vide) | ✅ |
+| Compte sessions | 34 | 34 | ✅ |
+| Compte session_attendees | 36 | 36 | ✅ |
+| Compte push_tokens | 36 | 36 | ✅ |
+| Compte sent_reminders | 0 | 0 | ✅ |
+| Policies RLS (5 tables) | 13 | 13 (liste identique) | ✅ |
+| Contraintes FK/UNIQUE | 6 | 6 (liste identique) | ✅ |
+| Colonne profiles.notif_session_enabled | présente | présente | ✅ |
+| Edge Functions de session | 2 (ACTIVE) | 0 | ✅ |
+
+Extensions `pg_cron` / `pg_net` conservées (non concernées). Secrets Vault `project_url` / `anon_key` laissés en place (inertes).
