@@ -12,8 +12,8 @@
 
 - [x] **CLEAN-01**: L'utilisateur ne voit plus aucune trace des sessions dans l'app (fiche spot, carte, profil, formulaire d'ajout) ; les composants, le context, le hook et les clés de traduction fr/en associés sont supprimés du code
 - [x] **CLEAN-02**: L'app ne demande plus la permission de notifications et n'enregistre plus de token push ; Firebase Messaging, le `NotificationsContext` et le bloc Notifications du Profil sont retirés (iOS et Android)
-- [ ] **CLEAN-03**: Plus aucune notification de session n'est envoyée côté backend : le trigger `on_session_insert_notify` et le cron des rappels sont désactivés, les Edge Functions de session ne sont plus déployées
-- [ ] **CLEAN-04**: Les tables liées aux sessions et aux push tokens sont conservées intactes, et une version de l'app déjà installée (avec sessions) continue de fonctionner sans erreur
+- [x] **CLEAN-03**: Plus aucune notification de session n'est envoyée côté backend : le trigger `on_session_insert_notify` et le cron des rappels sont désactivés, les Edge Functions de session ne sont plus déployées
+- [x] **CLEAN-04**: Les tables liées aux sessions et aux push tokens sont conservées intactes, et une version de l'app déjà installée (avec sessions) continue de fonctionner sans erreur
 - [ ] **CLEAN-05**: Le todo et les sessions de debug « push notifications iPhone » sont clos comme sans objet
 
 ### Review complète du code (REVIEW)
@@ -56,8 +56,8 @@
 |-------------|-------|--------|
 | CLEAN-01 | Phase 1 | Complete |
 | CLEAN-02 | Phase 1 | Complete |
-| CLEAN-03 | Phase 1 | Pending |
-| CLEAN-04 | Phase 1 | Pending |
+| CLEAN-03 | Phase 1 | Complete |
+| CLEAN-04 | Phase 1 | Complete |
 | CLEAN-05 | Phase 1 | Pending |
 | REVIEW-01 | Phase 2 | Pending |
 | REVIEW-02 | Phase 2 | Pending |

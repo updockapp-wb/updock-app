@@ -37,7 +37,7 @@ Numérotation remise à 1 (`--reset-phase-numbers`) : les phases du milestone 1.
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Backend Supabase : inventaire prod, migration 008 (trigger + cron), suppression des Edge Functions, snapshot avant/après (wave 1)
+- [x] 01-01-PLAN.md — Backend Supabase : inventaire prod, migration 008 (trigger + cron), suppression des Edge Functions, snapshot avant/après (wave 1)
 - [x] 01-02-PLAN.md — Front web : retrait Sessions + NotificationsContext + 31 clés i18n fr/en (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
@@ -88,6 +88,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Retrait des Sessions & des notifications push | 2/4 | In Progress|  |
+| 1. Retrait des Sessions & des notifications push | 3/4 | In Progress|  |
 | 2. Review complète du code | 0/TBD | Not started | - |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |
