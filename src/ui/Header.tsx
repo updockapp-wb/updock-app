@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { useLanguage } from '../context/useLanguage';
 
 interface HeaderProps {
     title: string;
@@ -19,6 +20,7 @@ export default function Header({
     onClose,
     surface = 'glass',
 }: HeaderProps) {
+    const { t } = useLanguage();
     // text-text/text-muted alias var(--color-slate-800)/var(--color-slate-500) —
     // byte-identical render to the original text-slate-800/text-slate-500 literals
     // (glass surface's text-white/text-white/50 have no matching token slot).
@@ -35,7 +37,7 @@ export default function Header({
                 <h2 className={`text-2xl font-bold ${titleColor}`}>{title}</h2>
                 <button
                     onClick={onClose}
-                    aria-label="Close"
+                    aria-label={t('modal.close')}
                     className="p-2 bg-slate-100 rounded-full hover:bg-slate-200"
                 >
                     <X size={20} className="text-slate-600" />

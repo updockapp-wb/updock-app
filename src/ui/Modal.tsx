@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import Button from './Button';
+import { useLanguage } from '../context/useLanguage';
 
 interface ModalProps {
     isOpen: boolean;
@@ -28,6 +29,7 @@ export default function Modal({
     surface = 'glass',
     layout = 'center',
 }: ModalProps) {
+    const { t } = useLanguage();
     // The shapes ship as pairs. The supported appearances are light+center, light+sheet and
     // glass+center; the mixed pair glass+sheet has no verbatim source in the app, so it is
     // not a supported appearance (DS principle: variants widen the API, never invent one).
@@ -106,7 +108,7 @@ export default function Modal({
                         className="bg-white/10 backdrop-blur-xl border border-white/20 w-full max-w-sm rounded-4xl p-8 shadow-2xl relative overflow-hidden"
                     >
                         {/* Close Button */}
-                        <Button variant="ghost" iconOnly aria-label="Close" onClick={onClose} className="absolute top-4 right-4 !p-2">
+                        <Button variant="ghost" iconOnly aria-label={t('modal.close')} onClick={onClose} className="absolute top-4 right-4 !p-2">
                             <X size={20} className="text-white/70" />
                         </Button>
 

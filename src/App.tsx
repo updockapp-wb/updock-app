@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect as useLayoutEffect, lazy, Suspense } from 'react';
+import { useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Toast } from '@capacitor/toast';
 import { supabase } from './lib/supabase';
@@ -36,7 +36,7 @@ import { type Spot } from './data/spots';
 function MapSkeleton() {
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-slate-100">
-      <div className="w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin"></div>
+      <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
     </div>
   );
 }
@@ -63,14 +63,14 @@ function AppContent() {
   const [showWelcome, setShowWelcome] = useState(isEmailConfirmRedirect);
 
   // Nettoyage de l'URL après un redirect de confirmation d'email (web)
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (isEmailConfirmRedirect()) {
       window.history.replaceState(null, '', window.location.pathname);
     }
   }, []);
 
   // Detect Redirect from Email Confirmation (native iOS/Android via Universal Links)
-  useLayoutEffect(() => {
+  useEffect(() => {
     const listener = CapApp.addListener('appUrlOpen', async (event) => {
       const url = new URL(event.url);
       const hash = url.hash;
@@ -116,13 +116,13 @@ function AppContent() {
   if (authLoading) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-slate-900">
-        <div className="w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin"></div>
+        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full relative flex flex-col md:flex-row bg-slate-50 text-slate-900 overflow-hidden">
+    <div className="w-full h-full relative flex flex-col md:flex-row bg-background text-slate-900 overflow-hidden">
 
       <div vaul-drawer-wrapper="" className="w-full h-full flex flex-col md:flex-row bg-white">
           {/* Desktop Sidebar - Visible only on md+ */}
@@ -144,9 +144,10 @@ function AppContent() {
             </div>
 
             <div className="p-4 border-t border-slate-100">
-              <button className="w-full py-2 px-4 rounded-lg hover:bg-slate-50 text-slate-600 font-medium text-sm flex items-center gap-2 transition-colors">
+              {/* Simple affichage de la version : ce n'était pas un bouton (aucune action). */}
+              <p className="w-full py-2 px-4 rounded-lg text-slate-600 font-medium text-sm flex items-center gap-2">
                 <span>v{__APP_VERSION__}</span>
-              </button>
+              </p>
             </div>
           </div>
 
@@ -166,7 +167,7 @@ function AppContent() {
                         <p className="text-slate-600">{t('error.load_failed')}</p>
                         <button
                           onClick={retry}
-                          className="px-4 py-2 rounded-lg bg-sky-500 text-white font-medium"
+                          className="px-4 py-2 rounded-lg bg-primary text-white font-medium"
                         >
                           {t('error.retry')}
                         </button>
@@ -193,34 +194,37 @@ function AppContent() {
                   exit={{ opacity: 0, x: -20 }}
                   className="w-full h-full flex flex-col p-6 pt-[calc(1.5rem+env(safe-area-inset-top))] overflow-y-auto max-w-4xl mx-auto"
                 >
-                  <h2 className="text-3xl font-bold text-slate-800 mb-6">{t('fav.title')}</h2>
+                  <h2 className="text-3xl font-bold text-text mb-6">{t('fav.title')}</h2>
                   {favoritesSpots.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-slate-400 py-20">
                       <Heart size={48} className="mb-4 opacity-20" />
                       <p className="text-lg">{t('fav.empty')}</p>
-                      <button onClick={() => setActiveTab('map')} className="text-sky-500 font-bold mt-4 hover:underline">{t('fav.explore')}</button>
+                      <button onClick={() => setActiveTab('map')} className="text-primary font-bold mt-4 hover:underline">{t('fav.explore')}</button>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {/* Carte favori gardée custom : proche de <Card variant="light" interactive> mais
+                          padding (p-5) et ombre (shadow-sm → hover:shadow-md) différents ; une migration
+                          changerait le rendu (Piège 7). */}
                       {favoritesSpots.map(spot => (
                         <div key={spot.id} className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow flex justify-between items-center group cursor-pointer" onClick={() => { setSelectedSpot(spot); setActiveTab('map'); }}>
                           <div>
-                            <h3 className="font-bold text-slate-800 text-lg">{spot.name}</h3>
+                            <h3 className="font-bold text-text text-lg">{spot.name}</h3>
                             <div className="flex items-center gap-2 mt-1">
-                              <span className="text-xs text-slate-500 uppercase tracking-wide bg-slate-100 px-2 py-1 rounded-md">{spot.type}</span>
+                              <span className="text-xs text-muted uppercase tracking-wide bg-slate-100 px-2 py-1 rounded-md">{spot.type.join(' • ')}</span>
                             </div>
                           </div>
                           <Button
                             variant="ghost"
                             iconOnly
                             aria-label={t('fav.remove')}
-                            className="!p-2 text-rose-500 hover:!bg-rose-50 w-11 h-11"
+                            className="!p-2 text-accent hover:!bg-rose-50 w-11 h-11"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleFavorite(spot.id).catch(() => Toast.show({ text: t('fav.error.revert'), duration: 'short' }));
                             }}
                           >
-                            <Heart size={20} className="fill-rose-500 text-rose-500" />
+                            <Heart size={20} className="fill-accent text-accent" />
                           </Button>
                         </div>
                       ))}
