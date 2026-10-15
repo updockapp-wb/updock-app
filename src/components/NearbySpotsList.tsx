@@ -4,6 +4,7 @@ import { useSpots } from '../context/useSpots';
 import { useLanguage } from '../context/useLanguage';
 import { type Spot } from '../data/spots';
 import { formatDistance } from '../utils/distance';
+import Card from '../ui/Card';
 
 interface NearbySpotsListProps {
     onSpotClick: (spot: Spot) => void;
@@ -18,12 +19,12 @@ export default function NearbySpotsList({ onSpotClick }: NearbySpotsListProps) {
     // tourne sans fin est lu comme une IU non réactive (refus Play Store).
     if (!userLocation && locationStatus === 'pending') {
         return (
-            <div className="bg-white/95 backdrop-blur-md rounded-[32px] p-6 shadow-xl border border-white/20">
+            <Card variant="glass">
                 <div className="flex flex-col items-center justify-center py-12 text-slate-400">
                     <Navigation size={32} className="mb-3 animate-pulse" />
                     <p className="text-sm font-medium">{t('nearby.locating')}</p>
                 </div>
-            </div>
+            </Card>
         );
     }
 
@@ -33,23 +34,23 @@ export default function NearbySpotsList({ onSpotClick }: NearbySpotsListProps) {
 
     if (displayedSpots.length === 0) {
         return (
-            <div className="bg-white/95 backdrop-blur-md rounded-[32px] p-6 shadow-xl border border-white/20">
+            <Card variant="glass">
                 <div className="flex flex-col items-center justify-center py-12 text-slate-400">
                     <MapPin size={32} className="mb-3" />
                     <p className="text-sm font-medium">{t('nearby.empty')}</p>
                 </div>
-            </div>
+            </Card>
         );
     }
 
     return (
-        <div className="bg-white/95 backdrop-blur-md rounded-[32px] p-6 shadow-xl border border-white/20">
+        <Card variant="glass">
             <div className="flex items-center gap-2 mb-4">
                 <div className="bg-sky-500/10 p-2 rounded-xl">
-                    <Navigation className="text-sky-500" size={20} />
+                    <Navigation className="text-primary" size={20} />
                 </div>
                 <h3 className="font-bold text-slate-900">
-                    {showDistance ? (t('nearby.title') || "Nearest Spots") : t('nearby.allSpots')}
+                    {showDistance ? t('nearby.title') : t('nearby.allSpots')}
                 </h3>
             </div>
 
@@ -89,7 +90,7 @@ export default function NearbySpotsList({ onSpotClick }: NearbySpotsListProps) {
                                 >
                                     {spot.name}
                                 </motion.p>
-                                <div className="flex items-center gap-1 text-[10px] text-slate-500 font-medium">
+                                <div className="flex items-center gap-1 text-[10px] text-muted font-medium">
                                     <MapPin size={10} />
                                     {showDistance && (
                                         <>
@@ -101,10 +102,10 @@ export default function NearbySpotsList({ onSpotClick }: NearbySpotsListProps) {
                                 </div>
                             </div>
                         </div>
-                        <ChevronRight size={18} className="text-slate-300 group-hover:text-sky-500 transition-colors" />
+                        <ChevronRight size={18} className="text-slate-300 group-hover:text-primary transition-colors" />
                     </motion.button>
                 ))}
             </div>
-        </div>
+        </Card>
     );
 }

@@ -31,7 +31,7 @@ export default function FiltersModal({ isOpen, onClose, selectedFilter, onFilter
         <Modal isOpen={isOpen} onClose={onClose} surface="light" layout="sheet">
             <Header surface="light" title={t('filters.title')} onClose={onClose} />
 
-            <p className="text-sm font-medium text-slate-500 mb-3 uppercase tracking-wide">{t('filters.start_type') || "Start Type"}</p>
+            <p className="text-sm font-medium text-muted mb-3 uppercase tracking-wide">{t('filters.start_type')}</p>
 
             {/* Filter rows stay custom: no src/ui/Button variant matches this shape
                 (border-2 selected state + icon chip + check pill). */}
@@ -42,11 +42,11 @@ export default function FiltersModal({ isOpen, onClose, selectedFilter, onFilter
                         onClick={() => onFilterChange(f.id as StartType | 'All')}
                         className={`w-full flex items-center justify-between p-4 rounded-xl border-2 transition-all
                             ${selectedFilter === f.id
-                                ? 'border-sky-500 bg-sky-50'
+                                ? 'border-primary bg-sky-50'
                                 : 'border-slate-100 bg-white hover:border-slate-200'}`}
                     >
                         <div className="flex items-center gap-3">
-                            <div className={`p-2 rounded-lg ${selectedFilter === f.id ? 'bg-sky-100 text-sky-600' : 'bg-slate-100 text-slate-500'}`}>
+                            <div className={`p-2 rounded-lg ${selectedFilter === f.id ? 'bg-sky-100 text-sky-600' : 'bg-slate-100 text-muted'}`}>
                                 {f.icon}
                             </div>
                             <span className={`font-bold ${selectedFilter === f.id ? 'text-sky-700' : 'text-slate-600'}`}>
@@ -54,7 +54,7 @@ export default function FiltersModal({ isOpen, onClose, selectedFilter, onFilter
                             </span>
                         </div>
                         {selectedFilter === f.id && (
-                            <div className="w-6 h-6 bg-sky-500 rounded-full flex items-center justify-center">
+                            <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
                                 <Check size={14} className="text-white" />
                             </div>
                         )}
@@ -63,11 +63,11 @@ export default function FiltersModal({ isOpen, onClose, selectedFilter, onFilter
             </div>
 
             {/* CTA stays custom: Button variants are primary(sky)/secondary(slate-200)/
-                ghost/danger(rose) — none matches bg-slate-900. */}
+                ghost/danger(rose) — none matches bg-secondary (slate-900). */}
             <div className="mt-8 pt-6 border-t border-slate-100">
                 <button
                     onClick={onClose}
-                    className="w-full py-4 bg-slate-900 text-white font-bold rounded-2xl"
+                    className="w-full py-4 bg-secondary text-white font-bold rounded-2xl"
                 >
                     {t('filters.show_results')}
                 </button>
