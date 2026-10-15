@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
 status: executing
-stopped_at: Phase 2 context gathered
-last_updated: "2026-10-15T19:14:33.190Z"
-last_activity: 2026-10-15 -- Phase 2 planning complete
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-10-15T19:33:08.372Z"
+last_activity: 2026-10-15
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 13
-  completed_plans: 4
-  percent: 31
+  completed_plans: 5
+  percent: 33
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-10)
 
 **Core value:** Les spots, avant tout. Trouver et découvrir des spots de pumpfoil partout dans le monde — tout le reste est secondaire.
-**Current focus:** Phase 2 — review complète du code
+**Current focus:** Phase 02 — review-compl-te-du-code
 
 ## Current Position
 
-Phase: 2
-Plan: Not started
+Phase: 02 (review-compl-te-du-code) — EXECUTING
+Plan: 2 of 9
 Status: Ready to execute
-Last activity: 2026-10-15 -- Phase 2 planning complete
+Last activity: 2026-10-15
 
-Progress: [██████████] 100%
+Progress: [████░░░░░░] 38%
 
 ## Performance Metrics
 
@@ -54,6 +54,7 @@ Progress: [██████████] 100%
 *Updated after each plan completion*
 | Phase 01 P03 | 2 min | 3 tasks | 14 files |
 | Phase 01 P04 | 15 min | 3 tasks | 9 files |
+| Phase 02 P01 | 20 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,8 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 - [Phase 01]: 01-03 : modifications Xcode 27 de l'utilisateur committées à part (chore(ios)) avant toute édition native
 - [Phase 01]: 01-03 : prompt de localisation iOS = « Updock uses your location to show nearby pumpfoil spots. »
 - [Phase 01]: 01-04 : recette Phase 1 passed avec réserve Android (iOS validé intégralement, Android ni compilé ni recetté faute d'appareil/SDK — reporté)
+- [Phase 02]: 02-01 : baseline mesurée par pilote CDP maison (measure/*.mjs) ; dev sur port 5174 ; patch de mesure avec cale GeolocationWeb.requestPermissions (sinon watchPosition jamais appelé sur le web)
+- [Phase 02]: 02-01 : spot de test M3/C4 = « Lac d’Aydat » (1 avis + uploader) ; REVIEW-01/04 non cochés (baseline seulement, clôture en 02-08)
 
 ### Pending Todos
 
@@ -112,6 +115,6 @@ Voir `.planning/todos/` :
 
 ## Session Continuity
 
-Last session: 2026-10-15T17:56:53.684Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-review-compl-te-du-code/02-CONTEXT.md
+Last session: 2026-10-15T19:32:56.896Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None

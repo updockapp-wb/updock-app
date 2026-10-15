@@ -67,7 +67,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 02-01-PLAN.md — Baseline de mesure (requêtes, commits, bundle) avant tout changement + squelette du relevé unique
+- [x] 02-01-PLAN.md — Baseline de mesure (requêtes, commits, bundle) avant tout changement + squelette du relevé unique
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -114,5 +114,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
-| 2. Review complète du code | 0/9 | Planned | - |
+| 2. Review complète du code | 1/9 | In Progress|  |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |
