@@ -46,7 +46,7 @@ export default function Input({
     // Field: light extracted verbatim from AddSpotForm L206 (input) / L218 (textarea min-h-[100px]).
     // Glass extracted verbatim from the original Input (bg-black/20 ... focus:ring-primary).
     const fieldClass = isLight
-        ? `w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-xl focus:border-sky-500 focus:outline-none transition-colors${multiline ? ' min-h-[100px]' : ''}`
+        ? `w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-xl focus:border-primary focus:outline-none transition-colors${multiline ? ' min-h-[100px]' : ''}`
         : `w-full bg-black/20 border border-white/10 rounded-xl py-3 ${Icon ? 'pl-12' : 'pl-4'} pr-4 text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-primary transition-all`;
 
     return (
