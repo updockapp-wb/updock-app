@@ -3,7 +3,7 @@ import { type Spot, type StartType } from '../data/spots';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFavorites } from '../context/useFavorites';
 import { useLanguage } from '../context/useLanguage';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Drawer } from 'vaul';
 import { createPortal } from 'react-dom';
 import { Share } from '@capacitor/share';
@@ -30,12 +30,12 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
     const [isImageOpen, setIsImageOpen] = useState(false);
     const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
     const [snap, setSnap] = useState<number | string | null>(0.35);
-    const [mounted, setMounted] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
+    // Calcul synchrone dès le premier rendu (application cliente uniquement, aucun SSR) :
+    // pas de rendu intermédiaire « desktop » sur mobile, et un seul conteneur monté.
+    const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
     useEffect(() => {
         const check = () => setIsMobile(window.innerWidth < 768);
-        check();
         window.addEventListener('resize', check);
         return () => window.removeEventListener('resize', check);
     }, []);
@@ -57,9 +57,16 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
     const [editError, setEditError] = useState<string | null>(null);
     const { updateSpot } = useSpots();
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
+    // Aperçus des nouvelles photos de l'édition inline : une URL blob par fichier, créée
+    // une seule fois par état de `newPhotoFiles` (et non plus à chaque rendu, ce qui fuyait).
+    // Quand la liste change, le cleanup révoque l'ANCIEN tableau, qui n'est plus rendu :
+    // aucune URL encore affichée n'est révoquée (piège décrit dans AddSpotForm.tsx). Le
+    // cleanup du démontage libère le dernier tableau.
+    const newPhotoUrls = useMemo(
+        () => newPhotoFiles.map(file => URL.createObjectURL(file)),
+        [newPhotoFiles]
+    );
+    useEffect(() => () => newPhotoUrls.forEach(url => URL.revokeObjectURL(url)), [newPhotoUrls]);
 
     // Reset state when spot changes
     useEffect(() => {
@@ -74,6 +81,9 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
     // Reset reviews and fetch when spot changes
     useEffect(() => {
         if (!spot) return;
+        // Garde d'annulation (modèle SpotsContext) : une réponse tardive d'une fiche
+        // précédente ne doit pas écraser celle qui est ouverte.
+        let cancelled = false;
         // Reset tab to info when opening a new spot
         setActiveTab('info');
         // Reset stale reviews synchronously before async fetch (Pitfall 2)
@@ -82,6 +92,8 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
         setAvgRating(null);
         setReviewCount(0);
 
+        const uploaderId = spot.user_id;
+
         const fetchReviews = async () => {
             setIsLoadingReviews(true);
             const { data, error } = await supabase
@@ -89,14 +101,27 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                 .select('*')
                 .eq('spot_id', spot.id)
                 .order('created_at', { ascending: false });
+            if (cancelled) return;
+
+            const reviewsData = data && !error ? data : [];
+            // Une seule requête profiles (pas de FK) : auteurs des avis ET uploader du spot.
+            // Avant, le profil de l'uploader partait dans une requête séparée (REVIEW-04).
+            const userIds = [...new Set([
+                ...reviewsData.map(r => r.user_id),
+                ...(uploaderId ? [uploaderId] : []),
+            ])];
+            const { data: profilesData } = userIds.length > 0
+                ? await supabase.from('profiles').select('id, display_name, avatar_url').in('id', userIds)
+                : { data: [] };
+            if (cancelled) return;
+            const profilesMap = Object.fromEntries((profilesData || []).map(p => [p.id, p]));
+
+            const uploader = uploaderId ? profilesMap[uploaderId] : undefined;
+            setUploaderProfile(uploader
+                ? { display_name: uploader.display_name, avatar_url: uploader.avatar_url }
+                : null);
 
             if (data && !error) {
-                // Fetch profiles separately — no FK required
-                const userIds = [...new Set(data.map(r => r.user_id))];
-                const { data: profilesData } = userIds.length > 0
-                    ? await supabase.from('profiles').select('id, display_name, avatar_url').in('id', userIds)
-                    : { data: [] };
-                const profilesMap = Object.fromEntries((profilesData || []).map(p => [p.id, p]));
                 const reviewsWithProfiles = data.map(r => ({ ...r, profiles: profilesMap[r.user_id] || null }));
 
                 setReviews(reviewsWithProfiles as Review[]);
@@ -112,25 +137,15 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
         };
 
         fetchReviews();
+        return () => {
+            cancelled = true;
+        };
         // On ne relance le fetch des avis qu'au changement de spot ou d'utilisateur.
         // `spot` est stable tant que son id ne change pas : dépendre des primitives
-        // (spot?.id, user?.id) évite une boucle de fetch.
+        // (spot?.id, user?.id) évite une boucle de fetch. `spot.user_id` est lié à
+        // `spot.id` (l'uploader d'un spot ne change pas).
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [spot?.id, user?.id]);
-
-    // Fetch uploader profile
-    useEffect(() => {
-        if (!spot?.user_id) {
-            setUploaderProfile(null);
-            return;
-        }
-        supabase
-            .from('profiles')
-            .select('display_name, avatar_url')
-            .eq('id', spot.user_id)
-            .single()
-            .then(({ data }) => setUploaderProfile(data));
-    }, [spot?.user_id]);
 
     // Prefetch lightbox neighbors (±1) into the browser HTTP cache when the viewer
     // is open. Uses new Image() so no <img> is added to the DOM (D-03 respected):
@@ -188,7 +203,7 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                 title,
                 text,
                 url,
-                dialogTitle: t('spot.share_title') || 'Share this spot',
+                dialogTitle: t('spot.share_title'),
             });
         } catch (error) {
             console.error('Error sharing:', error);
@@ -409,7 +424,7 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                         {/* Photo Preview */}
                         <div className="mb-6">
                             <h3 className="font-bold text-text mb-3 text-sm flex items-center gap-2">
-                                📷 Photos
+                                📷 {t('spot.photos')}
                             </h3>
                             <div
                                 className="aspect-video w-full rounded-2xl overflow-hidden bg-slate-100 relative cursor-pointer hover:opacity-90 transition-opacity border border-slate-100"
@@ -443,14 +458,14 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                                         {/* Badge "N photos" — seulement si connecté ET plusieurs photos */}
                                         {user && spot.image_urls.length > 1 && (
                                             <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-3 py-1.5 rounded-full border border-white/10 uppercase tracking-widest">
-                                                View {spot.image_urls.length} Photos
+                                                {t('spot.view_photos').replace('{count}', String(spot.image_urls.length))}
                                             </div>
                                         )}
                                     </>
                                 ) : (
                                     <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 text-xs gap-2">
                                         <div className="p-3 bg-white rounded-full"><Waves size={24} className="opacity-20" /></div>
-                                        No photos available
+                                        {t('spot.no_photos')}
                                     </div>
                                 )}
                             </div>
@@ -515,7 +530,6 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                         <ReviewList
                             reviews={reviews.filter(r => r.user_id !== user?.id)}
                             isLoading={isLoadingReviews}
-                            currentUserId={user?.id}
                         />
                     </div>
                 )}
@@ -531,7 +545,7 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                         className="absolute inset-0 bg-white z-50 p-6 flex flex-col overflow-hidden rounded-[24px]"
                     >
                         <div className="flex justify-between items-center mb-4">
-                            <h3 className="text-xl font-bold text-slate-800">{t('spot.edit_title')}</h3>
+                            <h3 className="text-xl font-bold text-text">{t('spot.edit_title')}</h3>
                             <button onClick={() => { setIsEditing(false); setEditForm(null); setEditError(null); }} className="p-2 bg-slate-100 rounded-full">
                                 <X size={20} />
                             </button>
@@ -562,7 +576,7 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                                             }}
                                             className={`py-2 px-3 rounded-lg text-xs font-bold border-2 transition-all flex-grow
                                                 ${editForm.type.includes(tp)
-                                                    ? 'border-sky-500 bg-sky-50 text-sky-600'
+                                                    ? 'border-primary bg-sky-50 text-sky-600'
                                                     : 'border-slate-100 bg-white text-slate-400'}`}
                                         >
                                             {tp}
@@ -589,7 +603,7 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                                         <button
                                             key={d}
                                             onClick={() => setEditForm({ ...editForm, difficulty: d })}
-                                            className={`flex-1 py-2 rounded-lg text-xs font-bold border-2 ${editForm.difficulty === d ? 'border-sky-500 bg-sky-50 text-sky-600' : 'border-slate-100 text-slate-400'}`}
+                                            className={`flex-1 py-2 rounded-lg text-xs font-bold border-2 ${editForm.difficulty === d ? 'border-primary bg-sky-50 text-sky-600' : 'border-slate-100 text-slate-400'}`}
                                         >
                                             {d}
                                         </button>
@@ -614,9 +628,9 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                                         </div>
                                     ))}
                                     {/* New photo previews */}
-                                    {newPhotoFiles.map((file, i) => (
+                                    {newPhotoFiles.map((_, i) => (
                                         <div key={`new-${i}`} className="relative aspect-square rounded-lg overflow-hidden">
-                                            <img src={URL.createObjectURL(file)} className="w-full h-full object-cover" alt="" />
+                                            <img src={newPhotoUrls[i]} className="w-full h-full object-cover" alt="" />
                                             <button
                                                 onClick={() => setNewPhotoFiles(prev => prev.filter((_, idx) => idx !== i))}
                                                 className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full"
@@ -737,18 +751,21 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
 
     return (
         <>
-            {/* DESKTOP SIDEBAR */}
-            <div className="hidden md:block absolute left-4 top-4 bottom-4 w-[400px] z-[1050]">
-                <motion.div
-                    className="h-full rounded-3xl shadow-2xl overflow-hidden border border-slate-200"
-                    initial={{ x: '-105%' }}
-                    animate={{ x: 0 }}
-                    exit={{ x: '-105%' }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                >
-                    {content}
-                </motion.div>
-            </div>
+            {/* DESKTOP SIDEBAR — un seul montage de content : tiroir vaul sur mobile,
+                barre latérale sur desktop (évite 2 ReviewForm et un layoutId dupliqué). */}
+            {!isMobile && (
+                <div className="hidden md:block absolute left-4 top-4 bottom-4 w-[400px] z-[1050]">
+                    <motion.div
+                        className="h-full rounded-3xl shadow-2xl overflow-hidden border border-slate-200"
+                        initial={{ x: '-105%' }}
+                        animate={{ x: 0 }}
+                        exit={{ x: '-105%' }}
+                        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                    >
+                        {content}
+                    </motion.div>
+                </div>
+            )}
 
             {/* MOBILE DRAWER (Vaul) */}
             <div className="md:hidden">
@@ -770,13 +787,13 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                         </Drawer.Content>
                         {/* Lightbox rendered inside Drawer.Portal on mobile so Vaul's gesture
                             handler never sees touch events originating from the lightbox overlay. */}
-                        {mounted && lightbox}
+                        {lightbox}
                     </Drawer.Portal>
                 </Drawer.Root>
             </div>
 
             {/* Desktop: lightbox portalled to document.body (no Drawer active) */}
-            {mounted && !isMobile && createPortal(lightbox, document.body)}
+            {!isMobile && createPortal(lightbox, document.body)}
         </>
     );
 }

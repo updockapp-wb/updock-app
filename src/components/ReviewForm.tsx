@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Star } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { useLanguage } from '../context/useLanguage';
+import { useProfile } from '../context/useProfile';
 import { supabase } from '../lib/supabase';
 
 export interface Review {
@@ -15,7 +16,6 @@ export interface Review {
   profiles: {
     display_name: string | null;
     avatar_url: string | null;
-    avatar_id: number | null;
   } | null;
 }
 
@@ -29,6 +29,8 @@ interface ReviewFormProps {
 export default function ReviewForm({ spotId, userReview, onSubmit, onDelete }: ReviewFormProps) {
   const { user } = useAuth();
   const { t } = useLanguage();
+  // Alias : ne pas confondre avec le `profile` éventuellement relu en base dans handleSubmit.
+  const { profile: ctxProfile } = useProfile();
 
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -65,15 +67,26 @@ export default function ReviewForm({ spotId, userReview, onSubmit, onDelete }: R
       .single();
 
     if (submitError) {
-      setError(submitError.message);
+      // Erreur Supabase brute en console seulement ; l'utilisateur voit un message traduit.
+      console.error('Error submitting review:', submitError);
+      setError(t('error.generic'));
     } else if (data) {
-      // Fetch profile separately — no FK required
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('display_name, avatar_url, avatar_id')
-        .eq('id', user.id)
-        .single();
-      onSubmit({ ...data, profiles: profile || null } as Review);
+      // Nom et avatar de l'auteur : déjà en mémoire dans ProfileContext (cas nominal,
+      // aucune requête). Repli : si le profil du contexte n'est pas encore chargé (juste
+      // après la connexion) ou a échoué, on le relit en base pour que l'avis posté
+      // affiche quand même le nom et l'avatar (sinon « Anonyme » sans avatar).
+      let profiles: Review['profiles'];
+      if (ctxProfile) {
+        profiles = { display_name: ctxProfile.display_name, avatar_url: ctxProfile.avatar_url };
+      } else {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('display_name, avatar_url')
+          .eq('id', user.id)
+          .single();
+        profiles = profile || null;
+      }
+      onSubmit({ ...data, profiles } as Review);
       setIsEditing(false);
     }
 
@@ -89,7 +102,8 @@ export default function ReviewForm({ spotId, userReview, onSubmit, onDelete }: R
       .eq('user_id', user.id);
 
     if (deleteError) {
-      setError(deleteError.message);
+      console.error('Error deleting review:', deleteError);
+      setError(t('error.generic'));
     } else {
       onDelete();
     }
@@ -99,7 +113,7 @@ export default function ReviewForm({ spotId, userReview, onSubmit, onDelete }: R
   if (userReview && !isEditing) {
     return (
       <div className="bg-white rounded-xl p-4 border border-slate-100">
-        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+        <p className="text-xs font-semibold text-muted uppercase tracking-wide mb-2">
           {t('review.your_review')}
         </p>
         <div className="flex items-center gap-1 mb-1">
@@ -160,7 +174,7 @@ export default function ReviewForm({ spotId, userReview, onSubmit, onDelete }: R
         minLength={20}
         placeholder={t('review.placeholder')}
         rows={4}
-        className="w-full p-3 border border-slate-200 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 bg-white"
+        className="w-full p-3 border border-slate-200 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-primary bg-white"
       />
 
       {/* Character count */}
