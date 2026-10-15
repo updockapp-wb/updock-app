@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
 status: executing
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-10-15T19:51:15.534Z"
+stopped_at: Completed 02-08-PLAN.md
+last_updated: "2026-10-15T20:06:29.449Z"
 last_activity: 2026-10-15
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 13
-  completed_plans: 11
+  completed_plans: 12
   percent: 33
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-10-10)
 ## Current Position
 
 Phase: 02 (review-compl-te-du-code) — EXECUTING
-Plan: 8 of 9
+Plan: 9 of 9
 Status: Ready to execute
 Last activity: 2026-10-15
 
-Progress: [█████░░░░░] 46%
+Progress: [█████████░] 92%
 
 ## Performance Metrics
 
@@ -56,6 +56,7 @@ Progress: [█████░░░░░] 46%
 | Phase 01 P04 | 15 min | 3 tasks | 9 files |
 | Phase 02 P01 | 20 min | 2 tasks | 6 files |
 | Phase 02 P02 | 7 min | 3 tasks | 18 files |
+| Phase 02 P08 | 12 min | 3 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,9 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 - [Phase 02]: 02-02 : knip.json ignore email-campaigns/** et .planning/** (scripts de mesure 02-01) + @capacitor/assets ; depcheck/geojson retirés, @types/geojson 7946.0.16 direct (aucune montée)
 - [Phase 02]: 02-02 : google-services retiré des Gradle (IN-01) ; compilation Android ajoutée à la réserve Android avant REL-01
 - [Phase 02]: 02-02 : contrat i18n posé (166 clés fr=en) ; variables via jetons {count}/{query}/{index} + .replace() ; 02-i18n-check.py final à faire passer en 02-08 ; REVIEW-02 coché seulement en 02-08 (code mort des zones restant)
+- [Phase 02]: 02-08 : START_TYPES (src/data/spots.ts) et ADMIN_EMAIL (src/config/admin.ts) seuls points de vérité ; i18n final 168 clés fr=en, check final vert
+- [Phase 02]: 02-08 : C1-C3 inchangés sous le protocole (artefact POSITION_UNAVAILABLE de setGeolocationOverride) ; mesure complémentaire measure/c1-native.mjs : C1n 3→0, C2n 1→0, C3n 1→1
+- [Phase 02]: 02-08 : relevé 02-REVIEW-LOG.md consolidé (status complete, 176 constats : 122 corrigé / 48 reporté / 6 constaté corrigé), review-log/ supprimé ; REVIEW-01..05 cochés
 
 ### Pending Todos
 
@@ -119,6 +123,6 @@ Voir `.planning/todos/` :
 
 ## Session Continuity
 
-Last session: 2026-10-15T19:39:22.796Z
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2026-10-15T20:05:14.398Z
+Stopped at: Completed 02-08-PLAN.md
 Resume file: None

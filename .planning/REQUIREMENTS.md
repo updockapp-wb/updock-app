@@ -18,11 +18,11 @@
 
 ### Review complète du code (REVIEW)
 
-- [ ] **REVIEW-01**: Chaque zone du code (carte, ajout de spot, fiches/avis, profil/auth, admin, contexts/données) a été relue ; les constats sont consignés et triés (corrigé / reporté avec raison)
-- [ ] **REVIEW-02**: Plus de code mort, d'imports inutilisés ni de dépendances orphelines après le retrait des sessions (`npm run lint` vert, knip sans nouveau constat)
-- [ ] **REVIEW-03**: Les écrans restants suivent le design system de façon cohérente (tokens et composants maîtres, pas de style divergent)
-- [ ] **REVIEW-04**: Les re-renders et requêtes Supabase superflus repérés pendant la review sont éliminés
-- [ ] **REVIEW-05**: Les stats communauté rattachent chaque spot à son vrai pays, et aucun emoji drapeau cassé ne s'affiche (todo « liste de pays incomplète »)
+- [x] **REVIEW-01**: Chaque zone du code (carte, ajout de spot, fiches/avis, profil/auth, admin, contexts/données) a été relue ; les constats sont consignés et triés (corrigé / reporté avec raison)
+- [x] **REVIEW-02**: Plus de code mort, d'imports inutilisés ni de dépendances orphelines après le retrait des sessions (`npm run lint` vert, knip sans nouveau constat)
+- [x] **REVIEW-03**: Les écrans restants suivent le design system de façon cohérente (tokens et composants maîtres, pas de style divergent)
+- [x] **REVIEW-04**: Les re-renders et requêtes Supabase superflus repérés pendant la review sont éliminés
+- [x] **REVIEW-05**: Les stats communauté rattachent chaque spot à son vrai pays, et aucun emoji drapeau cassé ne s'affiche (todo « liste de pays incomplète »)
 
 ### Fluidité au démarrage (FLUID)
 
@@ -59,11 +59,11 @@
 | CLEAN-03 | Phase 1 | Complete |
 | CLEAN-04 | Phase 1 | Complete |
 | CLEAN-05 | Phase 1 | Complete |
-| REVIEW-01 | Phase 2 | Pending |
-| REVIEW-02 | Phase 2 | Pending |
-| REVIEW-03 | Phase 2 | Pending |
-| REVIEW-04 | Phase 2 | Pending |
-| REVIEW-05 | Phase 2 | Pending |
+| REVIEW-01 | Phase 2 | Complete |
+| REVIEW-02 | Phase 2 | Complete |
+| REVIEW-03 | Phase 2 | Complete |
+| REVIEW-04 | Phase 2 | Complete |
+| REVIEW-05 | Phase 2 | Complete |
 | FLUID-01 | Phase 3 | Pending |
 | FLUID-02 | Phase 3 | Pending |
 | FLUID-03 | Phase 3 | Pending |

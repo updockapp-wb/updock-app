@@ -83,7 +83,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 02-08-PLAN.md — Consolidation : START_TYPES / ADMIN_EMAIL, i18n final, mesures après, relevé unique, suite complète
+- [x] 02-08-PLAN.md — Consolidation : START_TYPES / ADMIN_EMAIL, i18n final, mesures après, relevé unique, suite complète
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -114,5 +114,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
-| 2. Review complète du code | 7/9 | In Progress|  |
+| 2. Review complète du code | 8/9 | In Progress|  |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |
