@@ -107,7 +107,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — Chronométrage « carte prête » + baseline iPhone avant optimisation (FLUID-01)
+- [x] 03-01-PLAN.md — Chronométrage « carte prête » + baseline iPhone avant optimisation (FLUID-01)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -128,4 +128,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
 | 2. Review complète du code | 9/9 | Complete   | 2026-10-15 |
-| 3. Fluidité au démarrage & release | 0/3 | Not started | - |
+| 3. Fluidité au démarrage & release | 1/3 | In Progress|  |

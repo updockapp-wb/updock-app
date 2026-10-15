@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
 status: executing
-stopped_at: Phase 3 context gathered
-last_updated: "2026-10-15T20:59:09.490Z"
-last_activity: 2026-10-15 -- Phase 3 planning complete
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-10-15T21:30:02.088Z"
+last_activity: 2026-10-15
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 16
-  completed_plans: 13
+  completed_plans: 14
   percent: 67
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-10)
 
 **Core value:** Les spots, avant tout. Trouver et découvrir des spots de pumpfoil partout dans le monde — tout le reste est secondaire.
-**Current focus:** Phase 3 — fluidité au démarrage & release
+**Current focus:** Phase 03 — fluidit-au-d-marrage-release
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
+Phase: 03 (fluidit-au-d-marrage-release) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-10-15 -- Phase 3 planning complete
+Last activity: 2026-10-15
 
-Progress: [██████████] 100%
+Progress: [█████████░] 88%
 
 ## Performance Metrics
 
@@ -59,6 +59,7 @@ Progress: [██████████] 100%
 | Phase 02 P02 | 7 min | 3 tasks | 18 files |
 | Phase 02 P08 | 12 min | 3 tasks | 13 files |
 | Phase 02 P09 | 16min | 3 tasks | 5 files |
+| Phase 03 P01 | 30 min | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -90,6 +91,8 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 - [Phase 02]: 02-08 : C1-C3 inchangés sous le protocole (artefact POSITION_UNAVAILABLE de setGeolocationOverride) ; mesure complémentaire measure/c1-native.mjs : C1n 3→0, C2n 1→0, C3n 1→1
 - [Phase 02]: 02-08 : relevé 02-REVIEW-LOG.md consolidé (status complete, 176 constats : 122 corrigé / 48 reporté / 6 constaté corrigé), review-log/ supprimé ; REVIEW-01..05 cochés
 - [Phase 02]: 02-09 : recette Phase 2 passed sur iPhone (réserve Android) ; écart préexistant É1 (bas de la liste des stats pays caché par la NavBar) corrigé en 104d376 ; db5ebe0 conservé (pas de régression F1/F3/V1)
+- [Phase 03]: 03-01 : baseline Avant (4ed55e0, globe+fog+relief) map-load 949 ms, map-idle 4459 ms, ressenti fluide, cache OK
+- [Phase 03]: 03-01 : artefact de fondu des compteurs de clusters au zoom (fadeDuration mapbox) à corriger en 03-02 par fadeDuration={0}
 
 ### Pending Todos
 
@@ -127,6 +130,6 @@ Voir `.planning/todos/` :
 
 ## Session Continuity
 
-Last session: 2026-10-15T20:47:48.026Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-fluidit-au-d-marrage-release/03-CONTEXT.md
+Last session: 2026-10-15T21:30:02.084Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: None
