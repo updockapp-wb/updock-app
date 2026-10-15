@@ -126,8 +126,8 @@ export default function CommunityStatsScreen({ isOpen, onClose }: CommunityStats
                 <h1 className="text-lg font-bold text-text">{t('community_stats.title')}</h1>
             </div>
 
-            {/* Content */}
-            <div className="p-6 space-y-6">
+            {/* Content — pb : dégage la NavBar (z-[1000]) qui recouvre le bas de cet écran fixe */}
+            <div className="px-6 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] space-y-6">
                 {loading || spotsLoading ? (
                     <div className="flex items-center justify-center py-12">
                         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
