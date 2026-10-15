@@ -71,7 +71,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-02-PLAN.md — Outillage vert (lint, knip.json, depcheck/geojson), résidus Gradle google-services, fichiers morts, contrat i18n
+- [x] 02-02-PLAN.md — Outillage vert (lint, knip.json, depcheck/geojson), résidus Gradle google-services, fichiers morts, contrat i18n
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -114,5 +114,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
-| 2. Review complète du code | 1/9 | In Progress|  |
+| 2. Review complète du code | 2/9 | In Progress|  |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |

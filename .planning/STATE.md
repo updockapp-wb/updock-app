@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
 status: executing
-stopped_at: Completed 02-01-PLAN.md
-last_updated: "2026-10-15T19:33:08.372Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-10-15T19:39:36.686Z"
 last_activity: 2026-10-15
 progress:
   total_phases: 3
   completed_phases: 1
   total_plans: 13
-  completed_plans: 5
+  completed_plans: 6
   percent: 33
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-10-10)
 ## Current Position
 
 Phase: 02 (review-compl-te-du-code) — EXECUTING
-Plan: 2 of 9
+Plan: 3 of 9
 Status: Ready to execute
 Last activity: 2026-10-15
 
-Progress: [████░░░░░░] 38%
+Progress: [█████░░░░░] 46%
 
 ## Performance Metrics
 
@@ -55,6 +55,7 @@ Progress: [████░░░░░░] 38%
 | Phase 01 P03 | 2 min | 3 tasks | 14 files |
 | Phase 01 P04 | 15 min | 3 tasks | 9 files |
 | Phase 02 P01 | 20 min | 2 tasks | 6 files |
+| Phase 02 P02 | 7 min | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,9 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 - [Phase 01]: 01-04 : recette Phase 1 passed avec réserve Android (iOS validé intégralement, Android ni compilé ni recetté faute d'appareil/SDK — reporté)
 - [Phase 02]: 02-01 : baseline mesurée par pilote CDP maison (measure/*.mjs) ; dev sur port 5174 ; patch de mesure avec cale GeolocationWeb.requestPermissions (sinon watchPosition jamais appelé sur le web)
 - [Phase 02]: 02-01 : spot de test M3/C4 = « Lac d’Aydat » (1 avis + uploader) ; REVIEW-01/04 non cochés (baseline seulement, clôture en 02-08)
+- [Phase 02]: 02-02 : knip.json ignore email-campaigns/** et .planning/** (scripts de mesure 02-01) + @capacitor/assets ; depcheck/geojson retirés, @types/geojson 7946.0.16 direct (aucune montée)
+- [Phase 02]: 02-02 : google-services retiré des Gradle (IN-01) ; compilation Android ajoutée à la réserve Android avant REL-01
+- [Phase 02]: 02-02 : contrat i18n posé (166 clés fr=en) ; variables via jetons {count}/{query}/{index} + .replace() ; 02-i18n-check.py final à faire passer en 02-08 ; REVIEW-02 coché seulement en 02-08 (code mort des zones restant)
 
 ### Pending Todos
 
@@ -108,13 +112,13 @@ Voir `.planning/todos/` :
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
 | Bug | Notifications push session non reçues sur iPhone (webhook OK, tokens manquants) | Clos sans objet (Phase 1, CLEAN-05) — 2026-10-11 | Clôture v1.1.3 |
-| QA | Recette Android Phase 1 (V5/V1/V2/§1 + compilation Gradle) à faire dès qu'un appareil Android ou le SDK est disponible — au plus tard avant REL-01 (voir 01-QA-CHECKLIST.md, réserve) | Reporté — pas d'appareil Android ni de SDK | Phase 1 (2026-10-15) |
+| QA | Recette Android Phase 1 (V5/V1/V2/§1 + compilation Gradle, y compris après le retrait google-services de 02-02 / IN-01) à faire dès qu'un appareil Android ou le SDK est disponible — au plus tard avant REL-01 (voir 01-QA-CHECKLIST.md, réserve) | Reporté — pas d'appareil Android ni de SDK | Phase 1 (2026-10-15) |
 | Security | Révocation de la clé du compte de service Firebase dans Google Cloud Console (M2) | ✅ Fait (2026-10-15) | Phase 1 (2026-10-15) |
 | Future | Suppression définitive des tables sessions / push tokens | Reporté — quand plus aucune version installée ne les lit | v1.3.0 |
 | Future | Refactor du type de spot stocké en JSON string | Reporté | v1.1.3 |
 
 ## Session Continuity
 
-Last session: 2026-10-15T19:32:56.896Z
-Stopped at: Completed 02-01-PLAN.md
+Last session: 2026-10-15T19:39:22.796Z
+Stopped at: Completed 02-02-PLAN.md
 Resume file: None
