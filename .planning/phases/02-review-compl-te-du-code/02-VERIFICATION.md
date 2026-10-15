@@ -1,8 +1,8 @@
 ---
 phase: 02-review-compl-te-du-code
 verified: 2026-10-15T00:00:00Z
-status: gaps_found
-score: 4/5 must-haves verified
+status: passed
+score: 5/5 must-haves verified (après correctif e7f38fd)
 gaps:
   - truth: "Aucun changement de comportement pour l'utilisateur (objectif de phase) / REVIEW-04 sans régression"
     status: partial
@@ -64,3 +64,12 @@ Aucune item supplémentaire : la recette iPhone est faite. La recette Android re
 Objectif atteint pour l'essentiel : outillage vert (relancé), relevé complet, mesures consignées, stats pays corrigées et recettées sur iPhone. Un seul écart empêche le « sans changement de comportement » : WR-01. Un plan de clôture court (refetch sur userId dans SpotsContext, garde `cancelled` dans FavoritesContext, consigner WR-03, re-mesurer M6/M7 en lecture de code) suffit.
 
 _Vérifié : 2026-10-15 — Claude (gsd-verifier)_
+
+## Clôture de l'écart (2026-10-15)
+
+Correction directe, sans cycle `--gaps`, sur décision de l'utilisateur : commit `e7f38fd`.
+- WR-01 : la liste des spots est rechargée à chaque login/logout (1 seul fetch au lancement). Le compteur « Spots ajoutés » est de nouveau correct après une connexion en cours de session, confirmé par l'utilisateur sur l'iPhone.
+- WR-02 : garde d'annulation sur le fetch des favoris.
+- WR-03 : au logout, les spots non publiés sortent du state et du cache (effet du même re-fetch).
+
+Critère 4 : vérifié. Statut : passed.

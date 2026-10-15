@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
-status: verifying
-stopped_at: Completed 02-08-PLAN.md
-last_updated: "2026-10-15T20:22:41.114Z"
+status: ready_to_plan
+stopped_at: Phase 02 complete (9/9) — ready to discuss Phase 3
+last_updated: 2026-10-15T20:43:59.893Z
 last_activity: 2026-10-15
 progress:
   total_phases: 3
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-10)
 
 **Core value:** Les spots, avant tout. Trouver et découvrir des spots de pumpfoil partout dans le monde — tout le reste est secondaire.
-**Current focus:** Phase 02 — review-compl-te-du-code
+**Current focus:** Phase 3 — fluidité au démarrage & release
 
 ## Current Position
 
-Phase: 02 (review-compl-te-du-code) — EXECUTING
-Plan: 9 of 9
-Status: Gaps found — verification 4/5 (WR-01), gap closure pending
+Phase: 3
+Plan: Not started
+Status: Ready to plan
 Last activity: 2026-10-15
 
 Progress: [██████████] 100%
@@ -45,6 +45,7 @@ Progress: [██████████] 100%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01 | 4 | - | - |
+| 02 | 9 | - | - |
 
 **Recent Trend:**
 
