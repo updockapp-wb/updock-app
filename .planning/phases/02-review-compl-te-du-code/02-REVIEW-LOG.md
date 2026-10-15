@@ -26,7 +26,15 @@ baseline_commit: 3dbc9a5
 
 ## Outillage
 
-Rempli par 02-02.
+**État mesuré (2026-10-15).** Avant : `npm run lint` → 3 erreurs + 7 warnings (tous hors `src` : copies générées de `native-bridge.js` dans `build/` et `android/app/build/`, plus `email-campaigns/generate.mjs:247`) ; `npx knip --no-progress` → 3 constats attendus (`email-campaigns/generate.mjs`, `@capacitor/assets`, `depcheck`) + 4 fichiers `measure/*.mjs` ajoutés par 02-01. Après : `npm run lint` → 0 erreur, 0 warning ; `npx knip --no-progress` → 0 constat (code 0).
+
+| fichier:ligne | catégorie | constat | statut | commit/raison |
+|---------------|-----------|---------|--------|---------------|
+| eslint.config.js:9 | qualité | `globalIgnores(['dist'])` seulement : ESLint descend dans les dossiers générés (`build/ios-device/…`, `android/app/build/…`) et y remonte 3 erreurs + 6 warnings sur des copies de `native-bridge.js` → `globalIgnores(['dist', 'build', 'android', 'ios'])` (aucune source TS dans `android/` ni `ios/`) | corrigé | dbff30b |
+| email-campaigns/generate.mjs:247 | code mort | directive `// eslint-disable-next-line no-constant-condition` inutile (la config ne vise que `**/*.{ts,tsx}`) → supprimée ; le dossier reste linté | corrigé | dbff30b |
+| knip.json (nouveau) | qualité | pas de config knip : `generate.mjs` (script lancé à la main, `node email-campaigns/generate.mjs`) et `@capacitor/assets` (CLI d'icônes, `README.md`, `DEPLOY_IOS.md`) signalés à tort → `ignoreFiles: ["email-campaigns/**", ".planning/**"]` + `ignoreDependencies: ["@capacitor/assets"]`, sans `entry` (entrées par défaut du plugin Vite conservées). `.planning/**` couvre les scripts de mesure `measure/*.mjs` de 02-01 (outillage de phase, hors app) | corrigé | dbff30b |
+| package.json (devDependencies) | code mort | `depcheck` jamais référencé (knip le remplace) → `npm uninstall -D depcheck --ignore-scripts` ; lockfile : 47 entrées retirées, 0 ajoutée, aucune version modifiée | corrigé | dbff30b |
+| package.json (devDependencies) ; src/components/Map.tsx:14 | qualité | `geojson@0.5.0` (convertisseur JS jamais utilisé) déclaré alors que `import type … from 'geojson'` est résolu par `@types/geojson` → `geojson` retiré, `@types/geojson` déclaré en direct à **7946.0.16** (version déjà installée en transitif via `@types/mapbox-gl`, aucune montée ; `npm ls` → `7946.0.16 deduped`) | corrigé | dbff30b |
 
 ## Mesures avant/après
 
