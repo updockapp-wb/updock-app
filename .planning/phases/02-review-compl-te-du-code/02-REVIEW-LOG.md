@@ -1,0 +1,111 @@
+---
+phase: 02-review-compl-te-du-code
+created: 2026-10-15
+status: in_progress
+zones: [carte, ajout, fiches, profil, admin, contexts]
+findings:
+  corrige: 0
+  reporte: 0
+  constate_corrige: 0
+  total: 0
+baseline_commit: 3dbc9a5
+---
+
+# Phase 02 : relevé de review du code
+
+**Format :** un tableau par zone `| fichier:ligne | catégorie | constat | statut | commit/raison |`.
+- **catégorie** ∈ {code mort, DS, perf, bug, qualité, i18n}.
+- **statut** ∈ {`corrigé`, `reporté`, `constaté corrigé`} — jamais `à faire`, `TODO` ni `?`.
+- `corrigé` → hash court du commit ; `reporté` → raison (ex. « D-04 → Phase 3 », « décision produit », « touche la base ») ; `constaté corrigé` → déjà réglé avant la relecture (préciser par quoi).
+- Les constats importants peuvent garder, sous le tableau, le format long de 01-REVIEW (ID + **Problème :** / **Correctif :**).
+- Les IDs encore ouverts de `01-REVIEW.md` sont repris sous leur ID d'origine : **IN-01** (plugin google-services dans le template Gradle), **IN-04** (fetch sans annulation dans les effets dépendant de `user`), **IN-05** (clé de traduction `add.photo` manquante).
+
+## Résumé
+
+À compléter par 02-08.
+
+## Outillage
+
+Rempli par 02-02.
+
+## Mesures avant/après
+
+Baseline prise le 2026-10-15 sur `src/` identique à HEAD `3dbc9a5` (`git status --porcelain src/` vide), avant toute modification de code de la phase (D-13). La colonne « Après » est remplie par 02-08 en rejouant **exactement** le protocole ci-dessous.
+
+### Protocole
+
+**Outil navigateur.** Les outils MCP `chrome-devtools` n'étaient pas exposés à l'agent exécutant 02-01. Mesure faite avec un **pilote CDP équivalent** (Chrome headless piloté via le protocole DevTools, Node ≥ 22, aucune dépendance) : `.planning/phases/02-review-compl-te-du-code/measure/cdp.mjs` + un script par série (`m1m2.mjs`, `m3.mjs`, `commits.mjs`). Mêmes primitives que le MCP : émulation mobile, géolocalisation, liste des requêtes, `evaluate`. 02-08 peut rejouer avec les scripts (recommandé, identique au bit près) ou avec le MCP `chrome-devtools` en suivant les mêmes étapes.
+
+**Environnement commun.**
+- Chrome stable `/Applications/Google Chrome.app`, `--headless=new --enable-unsafe-swiftshader --use-angle=swiftshader` (WebGL logiciel : la carte Mapbox se rend, `canvas.mapboxgl-canvas` présent), profil **vierge** à chaque lancement (pas de cache HTTP, `localStorage` vide → pas de `updock_spots_cache`, langue par défaut `fr`).
+- Viewport **390×844**, `deviceScaleFactor: 3`, `mobile: true`, émulation tactile ; permission `geolocation` accordée à l'origine ; géolocalisation fixe **`46.2044,6.1432`** (Genève).
+- Utilisateur **anonyme** (aucun compte de test fourni ; aucune écriture en base, aucun compte créé, aucun avis posté).
+- Compte des requêtes : toutes les URL contenant **`/rest/v1/`**, regroupées par **table + méthode** (+ `select` et filtres), `OPTIONS` (preflight CORS) exclues ; `auth/v1` et `storage/v1` comptés à part. Les requêtes `count: 'exact', head: true` apparaissent en `HEAD`.
+- Clics : `element.click()` sur les boutons de la NavBar mobile (`div.md:hidden button`, libellé exact `Carte` / `Liste` / `Profil`) ; recherche : bouton loupe de la barre du haut (`button:has(svg.lucide-search)`), saisie par `Input.insertText`, clic sur le résultat `h4` au nom exact.
+
+**Requêtes et bundle — build prod (Piège 1 : pas de double montage StrictMode).**
+1. `npm run build` → relever dans la sortie Vite les tailles brut / gzip de `index-*.js`, `mapbox-gl-*.js`, `Map-*.js`, `AdminDashboard-*.js` (B1) ; `ls dist/assets | grep -c country-coder` (B2).
+2. `npx vite preview --port 4173 --strictPort` en arrière-plan.
+3. `node measure/m1m2.mjs` (port CDP 9333) :
+   - **M1** Lancement anonyme : `navigate` http://localhost:4173/, attendre 5 s, compter les requêtes depuis le début.
+   - **M2** Onglet Profil anonyme, 2 visites : depuis l'état M1, clic `Profil`, attendre 2 s, clic `Carte`, attendre 2 s, clic `Profil`, attendre 2 s → nouvelles requêtes depuis la fin de M1.
+4. `node measure/m3.mjs '["Lac d’Aydat"]'` (port CDP 9334) :
+   - **M3** Ouverture d'une fiche avec avis : spot **« Lac d’Aydat »** (≥ 1 avis, `user_id` renseigné). Recharger la page, attendre 4 s (carte), ouvrir la recherche, taper le nom, cliquer le résultat, attendre 3 s → requêtes déclenchées par l'ouverture. Le spot a été choisi **à travers l'app** (ouverture successive de fiches dans le preview jusqu'à trouver une réponse `reviews` non vide) : la lecture REST directe de la base de prod prévue au plan a été refusée par la politique de permissions de l'agent.
+5. Arrêter le serveur preview.
+
+**Commits React — dev + Profiler temporaire.**
+1. `git apply .planning/phases/02-review-compl-te-du-code/02-measure-profiler.patch` (modifie uniquement `src/main.tsx`, voir le contenu du patch ci-dessous).
+2. `npx vite --port 5173 --strictPort` en arrière-plan.
+3. `node measure/commits.mjs` (port CDP 9335), même environnement commun. Avant chaque série : `window.__commits = 0; window.__renderMs = 0`. Valeurs lues = `window.__commits` (nombre de commits du sous-arbre `<App />`) et `window.__renderMs` (somme des `actualDuration`, ms — indicatif, dépend de la machine).
+   - **C1** GPS immobile : charger http://localhost:5173/, attendre 5 s (carte), reset, 3 × `Emulation.setGeolocationOverride` `46.2044,6.1432` (même position) à 1 s d'intervalle, attendre 1 s, lire.
+   - **C2** Déplacement ~5 m : reset, override `46.20444,6.1432`, attendre 1 s, lire.
+   - **C3** Déplacement ~500 m : reset, override `46.2089,6.1432`, attendre 1 s, lire.
+   - **C4** Ouverture de fiche : reset, ouvrir « Lac d’Aydat » par la recherche (même chemin que M3), attendre 2 s, lire ; puis compter les `h1, h2, h3` dont `textContent.trim()` vaut exactement le nom du spot (révèle le double rendu de `content` dans `SpotDetail`).
+   - **C5** Changement d'onglet : fermer la fiche (`Escape`, puis vérification qu'aucun titre au nom du spot ne reste), attendre 1 s, reset, clic `Carte` → `Liste` → `Carte` à 1 s d'intervalle, attendre 1 s, lire.
+4. Arrêter le serveur dev, `git apply -R .planning/phases/02-review-compl-te-du-code/02-measure-profiler.patch`, vérifier `git status --porcelain src/` vide.
+
+**Particularité web (à connaître pour C1-C3).** Sur le web, `@capacitor/geolocation` 8.1.0 implémente `requestPermissions()` par `throw this.unimplemented('Not implemented on web.')` : dans le navigateur, `SpotsContext` passe directement en `locationStatus: 'unavailable'` et **n'appelle jamais `watchPosition`**. Sans correctif, C1-C3 mesureraient 0 commit quoi qu'on fasse. Le patch de mesure contient donc, en plus du `<Profiler>`, une cale **réservée à la mesure** qui fait répondre `GeolocationWeb.prototype.requestPermissions` `granted` : `watchPosition` (implémentation web = `navigator.geolocation.watchPosition`) est alors branché et reçoit les positions émulées par CDP. Le code applicatif n'est pas modifié.
+
+| ID | Scénario | Mode | Méthode | Avant | Après | Correctif lié |
+|----|----------|------|---------|-------|-------|---------------|
+| B1 | Taille des chunks JS (brut / gzip) | build prod | `npm run build` (sortie Vite) | index 662,39 kB / 197,66 kB ; mapbox-gl 987,84 kB / 274,66 kB ; Map 41,61 kB / 13,71 kB ; AdminDashboard 14,39 kB / 3,88 kB | — | — |
+| B2 | Chunk country-coder présent dans `dist/assets` | build prod | `ls dist/assets` | 0 fichier (attendu 0 avant REVIEW-05) | — | — |
+| M1 | Lancement anonyme (5 s) | preview :4173 | preview + pilote CDP (`measure/m1m2.mjs`) | 1 requête REST : `GET spots select=*` ×1 (0 `auth/v1`, 0 `storage`) | — | — |
+| M2 | Onglet Profil anonyme, 2 visites (Profil, Carte, Profil) | preview :4173 | preview + pilote CDP (`measure/m1m2.mjs`) | 4 requêtes REST : `HEAD spots count is_approved=true` ×2, `HEAD profiles count` ×2 (2 à chaque visite, 0 au retour sur Carte) | — | — |
+| M3 | Ouverture de la fiche « Lac d’Aydat » (1 avis + uploader) | preview :4173 | preview + pilote CDP (`measure/m3.mjs`) | 3 requêtes REST : `GET reviews spot_id=eq.…` ×1, `GET profiles id=in.(…)` ×1, `GET profiles id=eq.<uploader>` ×1 (+ images `storage` selon le spot) | — | — |
+| M4 | Écran Stats (connecté) | prod (lu) | lecture du code (aucun compte de test) — `CommunityStatsScreen.tsx:36-56` | 3 requêtes REST : `HEAD spots count is_approved=true`, `HEAD profiles count`, `GET spots select=lat,lng is_approved=true` | — | — |
+| M5 | Envoi d'un avis (connecté) | prod (lu) | lecture du code (aucun compte de test) — `ReviewForm.tsx:52-77` | 2 requêtes REST : `POST reviews upsert … select=*`, `GET profiles id=eq.<moi>` | — | — |
+| M6 | Lancement connecté (onglet Carte) | prod (lu) | lecture du code (aucun compte de test) — `SpotsContext.tsx:149-156`, `FavoritesContext.tsx:31-59`, `ProfileContext.tsx:24-51`, `AuthContext.tsx:18-33`, `@supabase/auth-js` 2.87.2 | 3 à 5 requêtes REST : `GET spots select=*` ×1, `GET favorites spot_id` ×1 à 2, `GET profiles (moi)` ×1 à 2 ; `spots count user_id` seulement quand Profile est monté (voir M7). `getSession()` et l'événement `INITIAL_SESSION` produisent **deux objets `user` distincts** (chaque `__loadSession` refait `JSON.parse` du stockage) : les effets `[user]` de Favorites et Profile repartent une 2e fois si les deux `setUser` ne tombent pas dans le même rendu (un 3e `SIGNED_IN` est possible si l'abonnement est posé avant la fin de `_recoverAndRefresh`) | — | — |
+| M7 | Onglet Profil connecté, 2 visites | prod (lu) | lecture du code (aucun compte de test) — `Profile.tsx:36-46`, `App.tsx` (Profile démonté hors onglet) | 2 requêtes REST : `HEAD spots count user_id=eq.<moi>` ×1 à chaque visite (Profile est remonté à chaque visite) ; rien d'autre au retour sur l'onglet | — | — |
+
+## Zone 1 — Carte
+
+> Consolidé par 02-08 depuis `review-log/zone-1-carte.md`.
+
+## Zone 2 — Ajout de spot
+
+> Consolidé par 02-08 depuis `review-log/zone-2-ajout.md`.
+
+## Zone 3 — Fiches / avis
+
+> Consolidé par 02-08 depuis `review-log/zone-3-fiches.md`.
+
+## Zone 4 — Profil / auth
+
+> Consolidé par 02-08 depuis `review-log/zone-4-profil.md`.
+
+### Stats pays (REVIEW-05)
+
+> Consolidé par 02-08 depuis `review-log/zone-4b-stats-pays.md`.
+
+## Zone 5 — Admin
+
+> Consolidé par 02-08 depuis `review-log/zone-5-admin.md`.
+
+## Zone 6 — Contexts / données / App
+
+> Consolidé par 02-08 depuis `review-log/zone-6-contexts.md`.
+
+## Reports
+
+Alimenté par les plans de zone (reports hors zones : avis npm, dépendances, structure) et consolidé en fin de phase.
