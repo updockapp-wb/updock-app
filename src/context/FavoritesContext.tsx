@@ -14,7 +14,15 @@ export interface FavoritesContextType {
 export function FavoritesProvider({ children }: { children: ReactNode }) {
     const [favorites, setFavorites] = useState<string[]>(() => {
         const cached = localStorage.getItem('updock_favorites_cache');
-        return cached ? JSON.parse(cached) : [];
+        if (!cached) return [];
+        // Un cache corrompu ne doit pas faire planter le Provider racine (toute l'app) :
+        // même garde que le cache des spots (SpotsContext).
+        try {
+            return JSON.parse(cached);
+        } catch (e) {
+            console.error('Failed to parse cached favorites:', e);
+            return [];
+        }
     });
     const { user } = useAuth();
     const { spots } = useSpots();
