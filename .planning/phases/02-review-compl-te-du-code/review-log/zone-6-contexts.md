@@ -33,3 +33,33 @@ Fichiers relus : `src/context/{Spots,Favorites,Profile,Auth,Language}Context.tsx
 | src/context/LanguageContext.tsx:31-36 | perf | `t` recréé à chaque rendu alors qu'il est consommé par presque tous les composants (et sert de dépendance d'effets / callbacks) → `t` en `useCallback(…, [language])`, repli `\|\| key` inchangé (invariant), `value` en `useMemo([language, t])` (`setLanguage` est un setter stable) | corrigé | 6d4b308 |
 | src/context/LanguageContext.tsx:18-23 | bug | `(saved as Language) \|\| 'fr'` acceptait n'importe quelle chaîne stockée : une valeur inconnue dans `updock_language` donnait `dictionaries[language] === undefined` et `t()` levait dans toute l'app → seules `fr` et `en` sont acceptées, sinon `fr` (défaut inchangé) | corrigé | 6d4b308 |
 | src/context/use*.ts | qualité | 5 hooks (`createContext` + garde « must be used within ») relus : propres, non modifiés (types publics consommés par les autres plans) | constaté corrigé | rien à corriger : convention 1.2.0 déjà en place |
+
+### App / NavBar / ErrorBoundary / maîtres Header et Modal
+
+| fichier:ligne | catégorie | constat | statut | commit/raison |
+|---------------|-----------|---------|--------|---------------|
+| src/App.tsx:1,66,73 | qualité | `import { useEffect as useLayoutEffect }` : alias trompeur (les deux effets sont de simples `useEffect`) → import sous son vrai nom, 2 appels renommés ; comportement identique | corrigé | 27bf94b |
+| src/App.tsx:214 | bug | onglet Favoris : `{spot.type}` rendait le tableau sans séparateur (« DockstartRockstart ») → `{spot.type.join(' • ')}`, comme `SearchModal` | corrigé | 27bf94b |
+| src/App.tsx:39,119,170,202 | DS | spinners `border-sky-500` (l.39 skeleton carte, l.119 chargement auth), bouton réessayer `bg-sky-500`, lien « Explorer la carte » `text-sky-500` → `border-primary` / `bg-primary` / `text-primary` (rôles d'accent, substitution byte-identique) | corrigé | 27bf94b |
+| src/App.tsx:125,197,212,214,221,227 | DS | littéraux qui ont un token byte-identique : `bg-slate-50` (fond de page) → `bg-background`, `text-slate-800` (titres) → `text-text`, `text-slate-500` (chip de type) → `text-muted`, `text-rose-500` / `fill-rose-500` (cœur « retirer des favoris ») → `text-accent` / `fill-accent`. Restent littéraux faute de token : `text-slate-900`, `text-slate-600`, `bg-slate-100`, `hover:!bg-rose-50`, dégradé `from-slate-900 to-slate-700` | corrigé | 27bf94b |
+| src/App.tsx:146-151 | code mort | sidebar desktop : `<button>` de version sans `onClick` (focusable et avec effet de survol, mais sans action) → `<p>` avec les mêmes classes moins `hover:bg-slate-50` et `transition-colors` (visible sur desktop seulement) | corrigé | 27bf94b |
+| src/App.tsx:206-209 | DS | carte favori custom ≈ `<Card variant="light" interactive>` mais `p-5` et ombre `shadow-sm` → `hover:shadow-md` différents → gardée custom avec un commentaire d'exception | reporté | migration non identique (Piège 7) |
+| src/App.tsx:50 | perf | `favoritesSpots = spots.filter(s => favorites.includes(s.id))` recalculé à chaque rendu d'`AppContent` | reporté | coût négligeable (≈ 110 spots × quelques favoris) ; les rendus d'`AppContent` sont déjà réduits à la source (values mémoïsées, dédup GPS) |
+| src/components/NavBar.tsx:72 | i18n | bouton desktop « Add Spot » codé en dur → `{t('nav.add_spot')}` (`t` déjà disponible via `useLanguage`) ; `memo(NavBar)`, dégradés et commentaires d'exception DS (l.14-17, 81-85) conservés (D-09) | corrigé | 27bf94b |
+| src/components/NavBar.tsx:26,37,48,56 | DS | onglets desktop inactifs `text-slate-500 hover:bg-slate-50 hover:text-slate-900` : `text-muted` / `hover:bg-background` seraient byte-identiques | reporté | rôles d'état d'onglet, pas de texte courant ni de surface ; l'état desktop (actif `sky-50`/`sky-600`) est volontairement littéral (commentaire l.81-85, D-09) |
+| src/components/ErrorBoundary.tsx:13,40-47 | i18n | repli générique non traduit (« Something went wrong. » / « Retry », `bg-sky-500`) **inatteignable** : l'unique appelant (`App.tsx:163`) passe toujours un `fallback` traduit, et le composant de classe n'a pas accès à `useLanguage` → `fallback` rendu obligatoire dans `ErrorBoundaryProps`, branche générique supprimée (`npx tsc` confirme que l'appelant fournit la prop) | corrigé | 27bf94b |
+| src/ui/Header.tsx:23,40 ; src/ui/Modal.tsx:32,111 | i18n | `aria-label="Close"` en dur dans les deux maîtres (VoiceOver lisait « Close » même en français) → `aria-label={t('modal.close')}` via `useLanguage` (clé conservée par 02-02), hook appelé avant tout retour anticipé ; aucune autre ligne modifiée (D-08) | corrigé | 27bf94b |
+
+### Données / lib / utils (relecture seule)
+
+| fichier:ligne | catégorie | constat | statut | commit/raison |
+|---------------|-----------|---------|--------|---------------|
+| src/lib/supabase.ts | qualité | client unique, échec explicite si `VITE_SUPABASE_URL` / `VITE_SUPABASE_KEY` manquent : relu, aucun constat | constaté corrigé | relu, aucun constat |
+| src/utils/distance.ts | qualité | Haversine (km) et `formatDistance` (mètres < 1 km, sinon 0,1 km) : relu, aucun constat ; sert de référence au seuil `MIN_MOVE_KM` | constaté corrigé | relu, aucun constat |
+| src/utils/offline.ts:5-33 | perf | `cacheSpotImages` écrit les images des favoris dans la Cache API (`updock-images-v1`, un `fetch` CORS par image) mais **rien ne relit ce cache** : aucun service worker, aucun `caches.match` ailleurs ; l'affichage passe par `<img src>` et le cache HTTP. Coût réseau sans bénéfice hors ligne | reporté | décision produit : retirer la fonctionnalité « cache offline des images » (validée en v1.1.x) ou la brancher (service worker / lecture du cache) |
+| src/data/spots.ts:11,52 ; src/context/SpotsContext.tsx:198,261,277 | code mort | champ `height` (« For Dropstart ») encore typé, lu depuis la base et réécrit, alors que le champ a été retiré du formulaire (v1.1.3) et qu'aucun écran ne l'affiche | reporté | colonne en base lue par les versions installées ; `src/data/spots.ts` est modifié par 02-08 (`START_TYPES`) : à traiter avec le refactor du type de spot |
+| src/data/spots.ts | qualité | 10 spots statiques (ids `fr-` / `ch-` / `es-`, cohérents avec la détection de `deleteSpot`), `description_fr` lu par `SpotDetail` : relu, pas d'autre constat | constaté corrigé | relu, aucun constat |
+
+### Clés i18n à ajouter (consolidées par 02-08)
+
+Aucune : seules les clés du contrat 02-02 sont utilisées (`nav.add_spot`, `modal.close`).
