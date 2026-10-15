@@ -30,12 +30,12 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
     const [isImageOpen, setIsImageOpen] = useState(false);
     const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
     const [snap, setSnap] = useState<number | string | null>(0.35);
-    const [mounted, setMounted] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
+    // Calcul synchrone dès le premier rendu (application cliente uniquement, aucun SSR) :
+    // pas de rendu intermédiaire « desktop » sur mobile, et un seul conteneur monté.
+    const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
 
     useEffect(() => {
         const check = () => setIsMobile(window.innerWidth < 768);
-        check();
         window.addEventListener('resize', check);
         return () => window.removeEventListener('resize', check);
     }, []);
@@ -67,10 +67,6 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
         [newPhotoFiles]
     );
     useEffect(() => () => newPhotoUrls.forEach(url => URL.revokeObjectURL(url)), [newPhotoUrls]);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     // Reset state when spot changes
     useEffect(() => {
@@ -756,18 +752,21 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
 
     return (
         <>
-            {/* DESKTOP SIDEBAR */}
-            <div className="hidden md:block absolute left-4 top-4 bottom-4 w-[400px] z-[1050]">
-                <motion.div
-                    className="h-full rounded-3xl shadow-2xl overflow-hidden border border-slate-200"
-                    initial={{ x: '-105%' }}
-                    animate={{ x: 0 }}
-                    exit={{ x: '-105%' }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                >
-                    {content}
-                </motion.div>
-            </div>
+            {/* DESKTOP SIDEBAR — un seul montage de content : tiroir vaul sur mobile,
+                barre latérale sur desktop (évite 2 ReviewForm et un layoutId dupliqué). */}
+            {!isMobile && (
+                <div className="hidden md:block absolute left-4 top-4 bottom-4 w-[400px] z-[1050]">
+                    <motion.div
+                        className="h-full rounded-3xl shadow-2xl overflow-hidden border border-slate-200"
+                        initial={{ x: '-105%' }}
+                        animate={{ x: 0 }}
+                        exit={{ x: '-105%' }}
+                        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                    >
+                        {content}
+                    </motion.div>
+                </div>
+            )}
 
             {/* MOBILE DRAWER (Vaul) */}
             <div className="md:hidden">
@@ -789,13 +788,13 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                         </Drawer.Content>
                         {/* Lightbox rendered inside Drawer.Portal on mobile so Vaul's gesture
                             handler never sees touch events originating from the lightbox overlay. */}
-                        {mounted && lightbox}
+                        {lightbox}
                     </Drawer.Portal>
                 </Drawer.Root>
             </div>
 
             {/* Desktop: lightbox portalled to document.body (no Drawer active) */}
-            {mounted && !isMobile && createPortal(lightbox, document.body)}
+            {!isMobile && createPortal(lightbox, document.body)}
         </>
     );
 }
