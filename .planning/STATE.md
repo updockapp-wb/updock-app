@@ -106,7 +106,7 @@ Voir `.planning/todos/` :
 |----------|------|--------|-------------|
 | Bug | Notifications push session non reçues sur iPhone (webhook OK, tokens manquants) | Clos sans objet (Phase 1, CLEAN-05) — 2026-10-11 | Clôture v1.1.3 |
 | QA | Recette Android Phase 1 (V5/V1/V2/§1 + compilation Gradle) à faire dès qu'un appareil Android ou le SDK est disponible — au plus tard avant REL-01 (voir 01-QA-CHECKLIST.md, réserve) | Reporté — pas d'appareil Android ni de SDK | Phase 1 (2026-10-15) |
-| Security | Révocation de la clé du compte de service Firebase dans Google Cloud Console (M2) | Recommandé, non confirmé | Phase 1 (2026-10-15) |
+| Security | Révocation de la clé du compte de service Firebase dans Google Cloud Console (M2) | ✅ Fait (2026-10-15) | Phase 1 (2026-10-15) |
 | Future | Suppression définitive des tables sessions / push tokens | Reporté — quand plus aucune version installée ne les lit | v1.3.0 |
 | Future | Refactor du type de spot stocké en JSON string | Reporté | v1.1.3 |
 

@@ -67,7 +67,7 @@ requirements: [CLEAN-01, CLEAN-02, CLEAN-03, CLEAN-04, CLEAN-05]
 | # | Action | Étapes | Résultat attendu | Fait |
 |---|--------|--------|------------------|------|
 | M1 | **Supprimer la clé du compte de service Firebase** | Dans un terminal, à la racine du repo : `rm supabase/functions/service-account.json`. Le fichier est gitignoré et contient une clé privée. L'agent n'a pas pu le supprimer (classifieur de permissions) et ne l'a jamais lu. Il était toujours présent le 2026-10-11. | `test -e supabase/functions/service-account.json` renvoie faux | ✅ supprimé par l'utilisateur ; absence vérifiée par `test -e` le 2026-10-15. Une 2e copie de la clé hors repo (`~/updock-app-firebase-adminsdk-*.json`) a aussi été supprimée par l'utilisateur (absence vérifiée). Aucun de ces fichiers n'a jamais été lu |
-| M2 | **(Recommandé) Révoquer la clé dans Google Cloud** | Google Cloud Console > projet `updock-app` > IAM et administration > Comptes de service > compte utilisé par les Edge Functions > Clés > supprimer la clé. **Ne pas** supprimer le projet Firebase : les builds 1.2.1 installés l'initialisent encore (CLEAN-04). | La clé n'apparaît plus dans la liste | ☐ recommandé, **non confirmé** par l'utilisateur |
+| M2 | **(Recommandé) Révoquer la clé dans Google Cloud** | Google Cloud Console > projet `updock-app` > IAM et administration > Comptes de service > compte utilisé par les Edge Functions > Clés > supprimer la clé. **Ne pas** supprimer le projet Firebase : les builds 1.2.1 installés l'initialisent encore (CLEAN-04). | La clé n'apparaît plus dans la liste | ✅ révoquée par l'utilisateur (2026-10-15) |
 
 ---
 
@@ -217,7 +217,7 @@ requirements: [CLEAN-01, CLEAN-02, CLEAN-03, CLEAN-04, CLEAN-05]
 | **CLEAN-04** — les anciens builds installés continuent de fonctionner | Snapshot (tables, policies, FK et colonne intactes) ; section Rétro-compatibilité R1-R7 | ✅ iOS 1.2.1 store R1-R6 sur device + R7 base — ancien build Android non testé (réserve) |
 | **CLEAN-05** — todo et debug push clos sans objet | Commit `03518a7` : `todos/completed/2026-10-11-push-notif-no-popup-iphone.md` + 3 fichiers dans `debug/resolved/` | ✅ fait (Task 1) |
 | **Zéro régression** — carte, spots, ajout, favoris, avis, profils, admin, stats | §1 sur iOS et Android | ✅ iOS 26/26 lignes §1 — Android non exécuté (réserve) |
-| **Sécurité (reliquat 01-01)** | M1, M2 | ✅ M1 (clé supprimée du repo et la copie hors repo aussi) — M2 révocation Google Cloud recommandée, non confirmée |
+| **Sécurité (reliquat 01-01)** | M1, M2 | ✅ M1 (clé supprimée du repo et la copie hors repo aussi) — M2 ✅ clé révoquée dans Google Cloud (2026-10-15) |
 
 **Règle de sortie :** toute régression **nouvelle** (hors K2/K3) → **STOP**, gap closure
 (`/gsd:plan-phase 01 --gaps`), pas d'arbitrage. `status: passed` seulement si 100 % des lignes
@@ -239,5 +239,5 @@ exécutables passent sur les deux OS ; sinon `status: gaps-found` avec la liste 
 - **Pourquoi `passed` et pas `gaps-found` :** aucune ligne exécutée n'a échoué. Les lignes
   Android sont marquées « non exécuté » avec leur raison, sans case cochée à tort. La réserve
   est portée par le champ `reserve` du frontmatter.
-- **Action restante recommandée :** M2 (révocation de la clé du compte de service dans Google
-  Cloud Console), non confirmée.
+- **M2 :** clé du compte de service révoquée dans Google Cloud Console par l'utilisateur
+  (2026-10-15).
