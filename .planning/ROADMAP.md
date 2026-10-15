@@ -14,7 +14,7 @@ Ce milestone allège et fluidifie une app déjà en production sur l'App Store e
 Numérotation remise à 1 (`--reset-phase-numbers`) : les phases du milestone 1.2.0 (1→5) sont archivées dans `.planning/archive/v1.2.0-refactor-ui-ux-perf/` ; `.planning/phases/` repart vide.
 
 - [ ] **Phase 1: Retrait des Sessions & des notifications push** - Front Sessions/push supprimé, backend désactivé sans suppression, anciennes versions toujours fonctionnelles
-- [ ] **Phase 2: Review complète du code** - Relecture zone par zone : code mort, cohérence design system, re-renders et requêtes superflus, stats pays
+- [x] **Phase 2: Review complète du code** - Relecture zone par zone : code mort, cohérence design system, re-renders et requêtes superflus, stats pays (completed 2026-10-15)
 - [ ] **Phase 3: Fluidité au démarrage & release** - Baseline mesurée sur device, carte fluide dès l'ouverture, cache local des spots, release App Store + Play Store
 
 ## Phase Details
@@ -87,7 +87,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
-- [ ] 02-09-PLAN.md — Recette iPhone (install-device.sh + checkpoint), clôture du todo pays, STATE.md
+- [x] 02-09-PLAN.md — Recette iPhone (install-device.sh + checkpoint), clôture du todo pays, STATE.md
 
 ### Phase 3: Fluidité au démarrage & release
 
@@ -114,5 +114,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
-| 2. Review complète du code | 8/9 | In Progress|  |
+| 2. Review complète du code | 9/9 | Complete   | 2026-10-15 |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |

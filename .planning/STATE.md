@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
-status: executing
+status: verifying
 stopped_at: Completed 02-08-PLAN.md
-last_updated: "2026-10-15T20:06:29.449Z"
+last_updated: "2026-10-15T20:22:41.114Z"
 last_activity: 2026-10-15
 progress:
   total_phases: 3
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 13
-  completed_plans: 12
-  percent: 33
+  completed_plans: 13
+  percent: 67
 ---
 
 # Project State
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-10-10)
 
 Phase: 02 (review-compl-te-du-code) — EXECUTING
 Plan: 9 of 9
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-15
 
-Progress: [█████████░] 92%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -57,6 +57,7 @@ Progress: [█████████░] 92%
 | Phase 02 P01 | 20 min | 2 tasks | 6 files |
 | Phase 02 P02 | 7 min | 3 tasks | 18 files |
 | Phase 02 P08 | 12 min | 3 tasks | 13 files |
+| Phase 02 P09 | 16min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -87,6 +88,7 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 - [Phase 02]: 02-08 : START_TYPES (src/data/spots.ts) et ADMIN_EMAIL (src/config/admin.ts) seuls points de vérité ; i18n final 168 clés fr=en, check final vert
 - [Phase 02]: 02-08 : C1-C3 inchangés sous le protocole (artefact POSITION_UNAVAILABLE de setGeolocationOverride) ; mesure complémentaire measure/c1-native.mjs : C1n 3→0, C2n 1→0, C3n 1→1
 - [Phase 02]: 02-08 : relevé 02-REVIEW-LOG.md consolidé (status complete, 176 constats : 122 corrigé / 48 reporté / 6 constaté corrigé), review-log/ supprimé ; REVIEW-01..05 cochés
+- [Phase 02]: 02-09 : recette Phase 2 passed sur iPhone (réserve Android) ; écart préexistant É1 (bas de la liste des stats pays caché par la NavBar) corrigé en 104d376 ; db5ebe0 conservé (pas de régression F1/F3/V1)
 
 ### Pending Todos
 
@@ -124,6 +126,6 @@ Voir `.planning/todos/` :
 
 ## Session Continuity
 
-Last session: 2026-10-15T20:05:14.398Z
+Last session: 2026-10-15T20:22:37.245Z
 Stopped at: Completed 02-08-PLAN.md
 Resume file: None
