@@ -5,9 +5,6 @@ import { getDistance } from '../utils/distance';
 import { Geolocation } from '@capacitor/geolocation';
 import { SpotsContext } from './useSpots';
 
-// We rely on the Spot type from data/spots.ts having is_approved?
-// If not, we extend it here or update data/spots.ts (which I did in step 1384).
-
 // Shape of a spot row as returned by Supabase (`spots` table). `type` is stored either
 // as a JSON-encoded string or a raw array depending on how the row was written.
 interface DbSpotRow {
@@ -33,6 +30,28 @@ export type LocationStatus = 'pending' | 'granted' | 'unavailable';
 // Au-delà de ce délai sans position, on bascule en 'unavailable' : certains appareils
 // ne rappellent jamais le callback (GPS coupé, mode avion) sans lever d'erreur.
 const LOCATION_TIMEOUT_MS = 15000;
+
+// Seuil de déplacement en dessous duquel un nouveau fix GPS est ignoré (REVIEW-04).
+// `watchPosition({ enableHighAccuracy: true })` rappelle en continu, même immobile : sans ce
+// seuil, chaque fix crée un nouveau tableau `userLocation` et re-rend toute l'app.
+// 10 m est sous la précision d'un fix GPS courant ; au-delà de 1 km la distance affichée est
+// arrondie à 0,1 km (formatDistance), en deçà l'écart affiché reste de 10 m au plus.
+const MIN_MOVE_KM = 0.01;
+
+// `type` est stocké soit en chaîne JSON, soit en tableau brut selon la façon dont la ligne a
+// été écrite. Défaut `['Dockstart']` si absent. Format de stockage inchangé (refactor reporté).
+function parseSpotType(raw: DbSpotRow['type']): StartType[] {
+    if (Array.isArray(raw)) return raw as StartType[];
+    if (typeof raw === 'string') {
+        try {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [raw as StartType];
+        } catch {
+            return [raw as StartType];
+        }
+    }
+    return ['Dockstart'];
+}
 
 export interface SpotsContextType {
     spots: Spot[];
@@ -106,7 +125,14 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
                             return;
                         }
                         clearTimeout(timeoutId);
-                        setUserLocation([pos.coords.latitude, pos.coords.longitude]);
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        // Fix « immobile » (< MIN_MOVE_KM) : on garde la même référence, React
+                        // n'a rien à re-rendre. `setLocationStatus('granted')` déjà à cette valeur
+                        // est lui aussi ignoré par React.
+                        setUserLocation(prev =>
+                            prev && getDistance(prev[0], prev[1], lat, lng) < MIN_MOVE_KM ? prev : [lat, lng]
+                        );
                         setLocationStatus('granted');
                     }
                 );
@@ -162,28 +188,10 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
             if (data) {
                 // Map DB spots
                 const dbSpots: Spot[] = data.map((s: DbSpotRow) => {
-                    let spotType: StartType[] = ['Dockstart'];
-
-                    if (Array.isArray(s.type)) {
-                        spotType = s.type as StartType[];
-                    } else if (typeof s.type === 'string') {
-                        // Check if it's a JSON array string
-                        try {
-                            const parsed = JSON.parse(s.type);
-                            if (Array.isArray(parsed)) {
-                                spotType = parsed;
-                            } else {
-                                spotType = [s.type as StartType];
-                            }
-                        } catch {
-                            spotType = [s.type as StartType];
-                        }
-                    }
-
                     return {
                         id: s.id,
                         name: s.name,
-                        type: spotType,
+                        type: parseSpotType(s.type),
                         position: [s.lat, s.lng],
                         description: s.description,
                         difficulty: s.difficulty as Spot['difficulty'],
@@ -206,7 +214,9 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
         }
     };
 
-    const addSpot = async (newSpotData: Omit<Spot, 'id'>, imageFiles?: File[]) => {
+    // Les 4 fonctions CRUD n'utilisent que `setSpots` (stable) et `supabase` (module) : elles
+    // sont créées une seule fois, ce qui garde la `value` du Provider stable (voir plus bas).
+    const addSpot = useCallback(async (newSpotData: Omit<Spot, 'id' | 'user_id'>, imageFiles?: File[]) => {
         // Le context n'a pas d'accès i18n (Pitfall 4) : on rethrow vers l'appelant
         // (AddSpotForm) qui affiche le feedback traduit via t(). Aucun Toast codé en dur ici.
         const { data: { user } } = await supabase.auth.getUser();
@@ -257,18 +267,10 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
             if (error) throw error;
 
             if (data) {
-                let spotType: StartType[] = ['Dockstart'];
-                try {
-                    const parsed = typeof data.type === 'string' ? JSON.parse(data.type) : data.type;
-                    spotType = Array.isArray(parsed) ? parsed : [parsed];
-                } catch {
-                    spotType = [data.type as StartType];
-                }
-
                 const createdSpot: Spot = {
                     id: data.id,
                     name: data.name,
-                    type: spotType,
+                    type: parseSpotType(data.type),
                     position: [data.lat, data.lng],
                     description: data.description,
                     difficulty: data.difficulty as Spot['difficulty'],
@@ -284,9 +286,9 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
             console.error('Error adding spot:', error);
             throw error;
         }
-    };
+    }, []);
 
-    const approveSpot = async (id: string) => {
+    const approveSpot = useCallback(async (id: string) => {
         try {
             const { error } = await supabase.from('spots').update({ is_approved: true }).eq('id', id);
             if (error) throw error;
@@ -295,12 +297,12 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
             console.error('Error approving:', error);
             throw error;
         }
-    };
+    }, []);
 
     // La confirmation de suppression est remontée au site d'appel (AdminDashboard) via
     // le Modal de l'app : `deleteSpot` reçoit un appel déjà confirmé, exécute la suppression
     // et rethrow en cas d'échec pour que l'appelant affiche un Toast traduit.
-    const deleteSpot = async (id: string) => {
+    const deleteSpot = useCallback(async (id: string) => {
         // Handle static spots (local only)
         if (id.startsWith('fr-') || id.startsWith('ch-') || id.startsWith('es-')) {
             setSpots(prev => prev.filter(s => s.id !== id));
@@ -327,9 +329,9 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
             console.error('Error deleting spot:', error);
             throw error;
         }
-    };
+    }, []);
 
-    const updateSpot = async (updatedSpot: Spot) => {
+    const updateSpot = useCallback(async (updatedSpot: Spot) => {
         try {
             const { error } = await supabase
                 .from('spots')
@@ -350,21 +352,28 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
             console.error('Error updating spot:', error);
             throw error;
         }
-    };
+    }, []);
+
+    // La `value` doit rester référentiellement stable : sinon chaque rendu du Provider (fix GPS,
+    // rendu d'un parent…) re-rend tous les consommateurs de useSpots(), c'est-à-dire toute l'app
+    // (REVIEW-04). Elle ne change plus que lorsqu'une donnée exposée change réellement ; les
+    // fonctions sont des useCallback et les setters React sont stables.
+    const value = useMemo(() => ({
+        spots,
+        nearbySpots,
+        userLocation,
+        locationStatus,
+        retryLocation,
+        loading,
+        addSpot,
+        approveSpot,
+        deleteSpot,
+        updateSpot
+    }), [spots, nearbySpots, userLocation, locationStatus, retryLocation, loading,
+        addSpot, approveSpot, deleteSpot, updateSpot]);
 
     return (
-        <SpotsContext.Provider value={{
-            spots,
-            nearbySpots,
-            userLocation,
-            locationStatus,
-            retryLocation,
-            loading,
-            addSpot,
-            approveSpot,
-            deleteSpot,
-            updateSpot
-        }}>
+        <SpotsContext.Provider value={value}>
             {children}
         </SpotsContext.Provider>
     );
