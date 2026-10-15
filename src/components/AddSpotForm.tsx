@@ -1,4 +1,4 @@
-import { X, MapPin, Camera, Trash2 } from 'lucide-react';
+import { MapPin, Camera, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { type StartType } from '../data/spots';
@@ -7,16 +7,13 @@ import { useLanguage } from '../context/useLanguage';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import Modal from '../ui/Modal';
+import Header from '../ui/Header';
 
 interface AddSpotFormProps {
     isOpen: boolean;
     onClose: () => void;
-    onSubmit: (data: {
-        name: string;
-        type: StartType[];
-        description: string;
-        position: [number, number] | null;
-    }) => void;
+    // Signal de succès seulement : l'ajout est fait ici via `addSpot`, l'appelant ferme et nettoie.
+    onSubmit: () => void;
     position: [number, number] | null;
 }
 
@@ -93,15 +90,13 @@ export default function AddSpotForm({ isOpen, onClose, onSubmit, position }: Add
         setImagePreviews(prev => prev.filter((_, i) => i !== index));
     };
 
-    const toggleType = (t: StartType) => {
-        if (type.includes(t)) {
-            // Prevent unselecting if it's the only one? Or just allow empty -> validation?
-            // Let's allow unselect but maybe show warning if none?
-            // Better behavior: toggle. If 0 left, handle gracefully or require 1.
-            const newTypes = type.filter(Typ => Typ !== t);
+    const toggleType = (startType: StartType) => {
+        if (type.includes(startType)) {
+            // Bascule, mais au moins un type reste sélectionné.
+            const newTypes = type.filter(selected => selected !== startType);
             if (newTypes.length > 0) setType(newTypes);
         } else {
-            setType([...type, t]);
+            setType([...type, startType]);
         }
     };
 
@@ -123,7 +118,7 @@ export default function AddSpotForm({ isOpen, onClose, onSubmit, position }: Add
 
 
             // Success
-            onSubmit({ name, type, description, position });
+            onSubmit();
             onClose();
             resetForm();
 
@@ -181,17 +176,12 @@ export default function AddSpotForm({ isOpen, onClose, onSubmit, position }: Add
                             <div className="w-12 h-1.5 bg-slate-200 rounded-full" />
                         </div>
 
-                        <div className="flex justify-between items-center mb-6">
-                            <h2 className="text-2xl font-bold text-slate-800">{t('add.title')}</h2>
-                            <button onClick={onClose} className="p-2 bg-slate-100 rounded-full hover:bg-slate-200">
-                                <X size={20} className="text-slate-600" />
-                            </button>
-                        </div>
+                        <Header surface="light" title={t('add.title')} onClose={onClose} />
 
                         <form onSubmit={handleSubmit} className="space-y-6">
                             {/* Location Preview */}
                             <div className="bg-slate-50 p-4 rounded-xl flex items-center gap-3 border border-slate-100">
-                                <MapPin className="text-sky-500" />
+                                <MapPin className="text-primary" />
                                 <div className="flex-1">
                                     <p className="text-xs text-slate-400 uppercase font-bold">{t('add.location')}</p>
                                     <p className="font-mono text-sm text-slate-700">
@@ -204,17 +194,17 @@ export default function AddSpotForm({ isOpen, onClose, onSubmit, position }: Add
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-2">{t('add.type')}</label>
                                 <div className="flex flex-wrap gap-2">
-                                    {['Dockstart', 'Rockstart', 'Dropstart', 'Deadstart', 'Rampstart', 'Beachstart'].map((t) => (
+                                    {['Dockstart', 'Rockstart', 'Dropstart', 'Deadstart', 'Rampstart', 'Beachstart'].map((startType) => (
                                         <button
-                                            key={t}
+                                            key={startType}
                                             type="button"
-                                            onClick={() => toggleType(t as StartType)}
+                                            onClick={() => toggleType(startType as StartType)}
                                             className={`py-2 px-3 rounded-xl text-xs font-bold border-2 transition-all flex-grow
-                                                ${type.includes(t as StartType)
-                                                    ? 'border-sky-500 bg-sky-50 text-sky-600'
+                                                ${type.includes(startType as StartType)
+                                                    ? 'border-primary bg-sky-50 text-sky-600'
                                                     : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
                                         >
-                                            {t}
+                                            {startType}
                                         </button>
                                     ))}
                                 </div>
@@ -226,7 +216,7 @@ export default function AddSpotForm({ isOpen, onClose, onSubmit, position }: Add
                                 <select
                                     value={difficulty}
                                     onChange={(e) => setDifficulty(e.target.value as 'Easy' | 'Medium' | 'Hard' | 'Extreme')}
-                                    className="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-xl focus:border-sky-500 focus:outline-none font-medium appearance-none"
+                                    className="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-xl focus:border-primary focus:outline-none font-medium appearance-none"
                                 >
                                     <option value="Easy">Easy</option>
                                     <option value="Medium">Medium</option>
@@ -265,12 +255,14 @@ export default function AddSpotForm({ isOpen, onClose, onSubmit, position }: Add
                                 {/* Photo Grid */}
                                 <div className="grid grid-cols-3 gap-3 mb-3">
                                     {imagePreviews.map((preview, index) => (
-                                        <div key={index} className="relative aspect-square rounded-xl overflow-hidden bg-slate-100 group">
-                                            <img src={preview} alt={`Photo ${index + 1}`} className="w-full h-full object-cover" />
+                                        <div key={preview} className="relative aspect-square rounded-xl overflow-hidden bg-slate-100 group">
+                                            <img src={preview} alt={t('photo.alt').replace('{index}', String(index + 1))} className="w-full h-full object-cover" />
+                                            {/* Visible en permanence au toucher (pas de survol sur mobile), au survol sur desktop. */}
                                             <button
                                                 type="button"
                                                 onClick={() => handleRemoveImage(index)}
-                                                className="absolute top-2 right-2 p-2 bg-rose-500 hover:bg-rose-600 rounded-full transition-colors opacity-0 group-hover:opacity-100"
+                                                aria-label={t('admin.delete')}
+                                                className="absolute top-2 right-2 p-2 bg-accent hover:bg-rose-600 rounded-full transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100"
                                             >
                                                 <Trash2 size={14} className="text-white" />
                                             </button>
@@ -291,7 +283,7 @@ export default function AddSpotForm({ isOpen, onClose, onSubmit, position }: Add
                                         <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center text-slate-400 hover:bg-slate-50 hover:border-sky-300 transition-all">
                                             <Camera size={32} className="mb-2" />
                                             <span className="text-sm font-medium">{t('add.photo')}</span>
-                                            <span className="text-xs mt-1">Max 5 photos</span>
+                                            <span className="text-xs mt-1">{t('add.max_photos')}</span>
                                         </div>
                                     </label>
                                 )}
@@ -305,16 +297,15 @@ export default function AddSpotForm({ isOpen, onClose, onSubmit, position }: Add
                         </form>
                     </motion.div>
                 </div>
-            )
-            }
-        </AnimatePresence >
+            )}
+        </AnimatePresence>
 
             {/* Confirmation douce « pas de photo » (D-04) — Modal light+center, non bloquant,
                 deux actions positives, jamais culpabilisant. */}
             <Modal isOpen={showNoPhotoConfirm} onClose={() => setShowNoPhotoConfirm(false)} surface="light" layout="center">
                 <div className="text-center space-y-4">
-                    <h3 className="text-xl font-bold text-slate-800">{t('form.confirm.no_photo.title')}</h3>
-                    <p className="text-sm text-slate-500">{t('form.confirm.no_photo.body')}</p>
+                    <h3 className="text-xl font-bold text-text">{t('form.confirm.no_photo.title')}</h3>
+                    <p className="text-sm text-muted">{t('form.confirm.no_photo.body')}</p>
                     <div className="flex flex-col gap-2 pt-2">
                         <Button
                             variant="primary"
