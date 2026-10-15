@@ -244,7 +244,6 @@ async function main() {
   const emailById = new Map();
   let page = 1;
   const perPage = 1000;
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     const { data: usersPage, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
     if (usersError) {

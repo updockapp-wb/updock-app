@@ -1,0 +1,5 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreFiles": ["email-campaigns/**", ".planning/**"],
+  "ignoreDependencies": ["@capacitor/assets"]
+}
