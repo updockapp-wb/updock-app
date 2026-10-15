@@ -2,7 +2,7 @@
 phase: 2
 slug: review-compl-te-du-code
 status: draft
-nyquist_compliant: false
+nyquist_compliant: true
 wave_0_complete: false
 created: 2026-10-15
 ---
@@ -56,6 +56,30 @@ created: 2026-10-15
 | REVIEW-05 | Plus de `'XX'` ni de bounding-box | grep | `! grep -rn "'XX'\|COUNTRY_BOUNDS" src` | ✅ | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+
+### Carte tâche → contrôle automatisé (plans 02-01 à 02-09)
+
+| Plan / tâche | Vague | Exigences | Contrôle automatisé (résumé) |
+|--------------|-------|-----------|------------------------------|
+| 02-01 T1 | 1 | REVIEW-01, REVIEW-04 | squelette du relevé (6 zones + sections) + lignes M1-M7, B1-B2 + `git status --porcelain src/` vide |
+| 02-01 T2 | 1 | REVIEW-04 | patch Profiler `git apply --check` + lignes C1-C5 + aucun fichier `src/` commité |
+| 02-02 T1 | 2 | REVIEW-02 | `npx tsc -b && npm run lint && npx knip --no-progress` + greps package.json/knip.json/eslint.config.js |
+| 02-02 T2 | 2 | REVIEW-02 | grep résidus push natifs vide + fichiers morts absents + `npm run build` |
+| 02-02 T3 | 2 | REVIEW-02 | `02-i18n-check.py contract` + tsc + lint |
+| 02-03 T1-T2 | 3 | REVIEW-01/02/03 | `npx tsc -p tsconfig.app.json` + eslint des fichiers de zone + greps (chaînes en dur, replis morts, `rounded-[32px]`, Card glass) |
+| 02-04 T1-T3 | 3 | REVIEW-01/03/04 | tsc + eslint + `! grep src={URL.createObjectURL` + compte `from('profiles')` + greps i18n |
+| 02-05 T1-T2 | 3 | REVIEW-01/02/03/04 | tsc + eslint + greps (requêtes Profile, Toast, cancelled, Beachstart, i18n admin) |
+| 02-06 T1 | 3 | REVIEW-05 | version exacte + script des 17 points de test `iso1A2Code` |
+| 02-06 T2 | 3 | REVIEW-05, REVIEW-04 | tsc + eslint + greps (`'XX'`, import dynamique) + build de vérification (chunk séparé, `index-*.js` propre) |
+| 02-07 T1-T3 | 3 | REVIEW-01/02/03/04 | tsc + eslint + greps (MIN_MOVE_KM, useMemo, removeItem, cancelled, aria-label) |
+| 02-08 T1 | 4 | REVIEW-02/03 | `npx tsc -b && npx eslint src` + `02-i18n-check.py final` + greps START_TYPES / ADMIN_EMAIL |
+| 02-08 T2 | 4 | REVIEW-04, REVIEW-05 | colonne Après remplie pour M1-M7, C1-C5, B1-B2 + chunk country-coder hors index |
+| 02-08 T3 | 4 | REVIEW-01..05 | relevé `status: complete`, aucun statut interdit + suite complète + greps |
+| 02-09 T1 | 5 | REVIEW-01..05 | checklist complète + §0 tout PASS + tsc/lint/knip |
+| 02-09 T2 | 5 | REVIEW-01..05 | checkpoint humain (recette iPhone) |
+| 02-09 T3 | 5 | REVIEW-01..05 | `status: passed|gaps-found` + todo rangé + STATE.md à jour |
+
+
 
 ---
 

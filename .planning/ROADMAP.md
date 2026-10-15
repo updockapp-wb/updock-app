@@ -61,8 +61,33 @@ Plans:
   4. Chaque re-render ou requête Supabase superflu repéré pendant la review est éliminé, avec un avant/après consigné (React Profiler ou onglet réseau).
   5. Dans les stats communauté, chaque spot est rattaché à son vrai pays et aucun emoji drapeau cassé ne s'affiche ; la checklist de recette manuelle passe à 100 % sur device.
 
-**Plans**: TBD
+**Plans**: 9 plans
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+
+- [ ] 02-01-PLAN.md — Baseline de mesure (requêtes, commits, bundle) avant tout changement + squelette du relevé unique
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 02-02-PLAN.md — Outillage vert (lint, knip.json, depcheck/geojson), résidus Gradle google-services, fichiers morts, contrat i18n
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 02-03-PLAN.md — Zones Carte + Ajout de spot : relecture et corrections (code mort, DS, i18n)
+- [ ] 02-04-PLAN.md — Zone Fiches / avis : fuite blob, rendu unique de SpotDetail, requêtes réduites
+- [ ] 02-05-PLAN.md — Zones Profil / auth + Admin : requêtes dérivées, Toasts, bug Beachstart, i18n
+- [ ] 02-06-PLAN.md — Stats pays (REVIEW-05) : country-coder en import dynamique, noms FR/EN, 1 requête
+- [ ] 02-07-PLAN.md — Zone Contexts / données / App : dédup GPS, values mémoïsées, cache favoris, maîtres i18n
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 02-08-PLAN.md — Consolidation : START_TYPES / ADMIN_EMAIL, i18n final, mesures après, relevé unique, suite complète
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 02-09-PLAN.md — Recette iPhone (install-device.sh + checkpoint), clôture du todo pays, STATE.md
 
 ### Phase 3: Fluidité au démarrage & release
 
@@ -89,5 +114,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
-| 2. Review complète du code | 0/TBD | Not started | - |
+| 2. Review complète du code | 0/9 | Planned | - |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |
