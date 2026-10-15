@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
-status: executing
-stopped_at: Completed 01-04-PLAN.md
-last_updated: "2026-10-15T17:32:38.578Z"
+status: ready_to_plan
+stopped_at: Phase 01 complete (4/4) — ready to discuss Phase 2
+last_updated: 2026-10-15T17:43:10.733Z
 last_activity: 2026-10-15
 progress:
   total_phases: 3
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-10)
 
 **Core value:** Les spots, avant tout. Trouver et découvrir des spots de pumpfoil partout dans le monde — tout le reste est secondaire.
-**Current focus:** Phase 01 — Retrait des Sessions & des notifications push
+**Current focus:** Phase 2 — review complète du code
 
 ## Current Position
 
-Phase: 01 (Retrait des Sessions & des notifications push) — EXECUTING
-Plan: 4 of 4
-Status: Plans complete — vérification de phase en attente
+Phase: 2
+Plan: Not started
+Status: Ready to plan
 Last activity: 2026-10-15
 
 Progress: [██████████] 100%
@@ -44,7 +44,7 @@ Progress: [██████████] 100%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 01 | 4 | - | - |
 
 **Recent Trend:**
 
