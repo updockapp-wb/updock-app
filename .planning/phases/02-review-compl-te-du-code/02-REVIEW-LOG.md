@@ -47,10 +47,10 @@ files_reviewed_list:
   - src/utils/distance.ts
   - src/utils/offline.ts
 findings:
-  corrige: 122
+  corrige: 123
   reporte: 48
   constate_corrige: 6
-  total: 176
+  total: 177
 baseline_commit: 3dbc9a5
 ---
 
@@ -65,7 +65,7 @@ baseline_commit: 3dbc9a5
 
 ## Résumé
 
-La review a relu en entier les 6 zones de l'app (40 fichiers de `src/`), plus l'outillage et les résidus natifs. Elle consigne **176 constats** : 122 `corrigé`, 48 `reporté` et 6 `constaté corrigé`. Chaque `corrigé` porte un hash et chaque `reporté` une raison.
+La review a relu en entier les 6 zones de l'app (40 fichiers de `src/`), plus l'outillage et les résidus natifs. Elle consigne **177 constats** : 123 `corrigé`, 48 `reporté` et 6 `constaté corrigé`. Chaque `corrigé` porte un hash et chaque `reporté` une raison.
 
 Côté corrections :
 - Lint et knip sont à zéro sur tout le dépôt.
@@ -348,6 +348,7 @@ Fichiers relus en entier : `src/components/Profile.tsx` (354 lignes), `src/compo
 | src/components/CommunityStatsScreen.tsx:134-146 | i18n | noms de pays codés en dur en anglais (`name: 'Switzerland'`…) quelle que soit la langue → `countryName(code, language, nameEn)` via `Intl.DisplayNames([language], { type: 'region' })` (garde `typeof === 'function'` + `try/catch`, repli `nameEn` de country-coder puis code : vieilles WebView Android, Piège 4) ; calcul au rendu (`useMemo([countryCounts, language, lookup, t])`) donc un changement de langue retraduit sans refetch ; tri : nombre décroissant puis nom (`localeCompare`), seau `null` « Autre » / « Other » (`t('community_stats.unknown_country')`) toujours en dernier, sans drapeau ; clé React `code ?? 'unknown'` (D-07) | corrigé | 459f1f7 |
 | src/components/CommunityStatsScreen.tsx:31 | qualité | directive `eslint-disable-next-line react-hooks/set-state-in-effect` devenue inutile (signalée « Unused eslint-disable directive » une fois l'effet réécrit) → directive retirée, commentaire de justification gardé ; `npm run lint` reste à 0 erreur / 0 warning | corrigé | 459f1f7 |
 | src/components/CommunityStatsScreen.tsx:91-99 | DS | en-tête custom avec flèche retour à gauche (`ArrowLeft`) au lieu de `src/ui/Header` | reporté | aucune forme `Header` avec retour (le maître n'a que titre + bouton fermer) ; commentaire d'exception ajouté dans le code |
+| src/components/CommunityStatsScreen.tsx:129-130 | bug | **écart É1 de la recette 02-09** (iPhone, P4/S5) : le bas de la liste des pays était caché par la NavBar et inatteignable au défilement. Défaut préexistant, pas une régression : l'écran est `fixed inset-0 z-50`, la NavBar (`z-[1000]`) recouvre son bas et le contenu n'avait qu'un `p-6` ; devenu visible quand la liste est passée à 18 pays (country-coder, 02-06) → conteneur du contenu `p-6` → `px-6 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))]` (dégage la NavBar et la safe-area). `npx tsc -b`, `npm run lint`, `npm run build`, `npx cap sync` verts ; build réinstallé sur l'iPhone, re-vérifié par l'utilisateur (« ios ok ») | corrigé | 104d376 |
 
 **Points de test** (`iso1A2Code([lng, lat])`, ordre inversé vérifié, Piège 2) : 17/17 conformes, script `node --input-type=module -e …` → `OK`. Norvège (59.874, 10.859) NO ; Pologne (53.472, 14.484) PL et (52.304, 20.997) PL ; Maroc (31.51, -9.77) MA ; Colombie (10.42, -75.55) CO ; Mozambique (-23.85, 35.55) MZ ; Tanzanie (-6.27, 39.54) TZ ; Coppet (46.317, 6.194) CH ; Talloires (45.840, 6.210) FR ; rive française du Léman (46.341, 6.390) FR ; Tui (42.040, -8.645) ES ; Algés (38.695, -9.227) PT ; l'Estartit (41.722, 2.938) ES ; Langkawi (6.271, 99.731) MY ; Okinawa (26.452, 127.802) JP ; Guadeloupe (16.25, -61.267) FR (niveau pays souverain par défaut) ; pleine mer (45, -30) `null`.
 
