@@ -101,7 +101,6 @@ const unclusteredPointLayer: LayerProps = {
 interface MapProps {
     onSpotClick: (spot: Spot) => void;
     selectedSpot: Spot | null;
-    onSpotSelect?: (spot: Spot) => void;
     isAddingSpotMode: boolean;
     onSetAddingSpotMode: (isAdding: boolean) => void;
 }
@@ -116,7 +115,6 @@ export default function MapComponent({ onSpotClick, selectedSpot, isAddingSpotMo
     const [isAddFormOpen, setIsAddFormOpen] = useState(false);
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
-    // Removed internal isAddingSpotMode state
     const [newSpotPosition, setNewSpotPosition] = useState<[number, number] | null>(null);
 
     // Effect: Fly to selected spot
@@ -174,12 +172,8 @@ export default function MapComponent({ onSpotClick, selectedSpot, isAddingSpotMo
             : allFeatures.filter((_, i) => allFeatureTypes[i].includes(filter as StartType))
     }), [allFeatures, allFeatureTypes, filter]);
 
-    // Local state to track if user has seen the info modal for this session/action
+    // Mode ajout : InfoModal tant que l'info n'est pas acquittée, puis bandeau + curseur en croix.
     const [hasAcknowledgedInfo, setHasAcknowledgedInfo] = useState(false);
-
-    // Effect: When entering add mode from App (prop), reset acknowledgment if needed
-    // Actually, simpler: Show InfoModal if isAddingSpotMode && !hasAcknowledgedInfo
-    // Show Crosshair/Banner if isAddingSpotMode && hasAcknowledgedInfo
 
     // Derived state for Map interaction
     const isInteractingWithMap = isAddingSpotMode && hasAcknowledgedInfo;
@@ -249,7 +243,7 @@ export default function MapComponent({ onSpotClick, selectedSpot, isAddingSpotMo
 
                 <div className="flex flex-col items-center">
                     <span className="font-bold text-slate-900 text-lg tracking-tight">UPDOCK</span>
-                    {filter !== 'All' && <span className="text-[10px] font-bold text-sky-500 uppercase tracking-widest">{filter}</span>}
+                    {filter !== 'All' && <span className="text-[10px] font-bold text-primary uppercase tracking-widest">{filter}</span>}
                 </div>
 
                 <button
@@ -342,8 +336,8 @@ export default function MapComponent({ onSpotClick, selectedSpot, isAddingSpotMo
                             <MapPin className="text-sky-400" size={24} />
                         </div>
                         <div className="flex-1">
-                            <p className="font-bold text-sm">{t('add.instruction.title') || "Tap on the map"}</p>
-                            <p className="text-xs text-slate-300">{t('add.instruction.desc') || "Select exact location"}</p>
+                            <p className="font-bold text-sm">{t('add.instruction.title')}</p>
+                            <p className="text-xs text-slate-300">{t('add.instruction.desc')}</p>
                         </div>
                         <button
                             onClick={() => {
