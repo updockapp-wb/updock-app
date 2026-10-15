@@ -75,11 +75,11 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 02-03-PLAN.md — Zones Carte + Ajout de spot : relecture et corrections (code mort, DS, i18n)
-- [ ] 02-04-PLAN.md — Zone Fiches / avis : fuite blob, rendu unique de SpotDetail, requêtes réduites
-- [ ] 02-05-PLAN.md — Zones Profil / auth + Admin : requêtes dérivées, Toasts, bug Beachstart, i18n
-- [ ] 02-06-PLAN.md — Stats pays (REVIEW-05) : country-coder en import dynamique, noms FR/EN, 1 requête
-- [ ] 02-07-PLAN.md — Zone Contexts / données / App : dédup GPS, values mémoïsées, cache favoris, maîtres i18n
+- [x] 02-03-PLAN.md — Zones Carte + Ajout de spot : relecture et corrections (code mort, DS, i18n)
+- [x] 02-04-PLAN.md — Zone Fiches / avis : fuite blob, rendu unique de SpotDetail, requêtes réduites
+- [x] 02-05-PLAN.md — Zones Profil / auth + Admin : requêtes dérivées, Toasts, bug Beachstart, i18n
+- [x] 02-06-PLAN.md — Stats pays (REVIEW-05) : country-coder en import dynamique, noms FR/EN, 1 requête
+- [x] 02-07-PLAN.md — Zone Contexts / données / App : dédup GPS, values mémoïsées, cache favoris, maîtres i18n
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
@@ -114,5 +114,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
-| 2. Review complète du code | 2/9 | In Progress|  |
+| 2. Review complète du code | 7/9 | In Progress|  |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |
