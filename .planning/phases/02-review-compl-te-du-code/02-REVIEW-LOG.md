@@ -4,10 +4,10 @@ created: 2026-10-15
 status: in_progress
 zones: [carte, ajout, fiches, profil, admin, contexts]
 findings:
-  corrige: 0
-  reporte: 0
+  corrige: 11
+  reporte: 4
   constate_corrige: 0
-  total: 0
+  total: 15
 baseline_commit: 3dbc9a5
 ---
 
@@ -39,6 +39,8 @@ baseline_commit: 3dbc9a5
 | ios/App/App/config 2.xml | code mort | doublon Finder suivi par git, identique octet pour octet à `config.xml` (`cmp` = 0), absent de `project.pbxproj` → supprimé | corrigé | fe7d5a4 |
 | public/landing-bg.png | code mort | 945 kB copiés dans `dist` donc **embarqués dans les apps iOS et Android**, aucune référence dans le dépôt (hors `.planning`) → supprimé (hypothèse A3 : aucune page externe ne charge `/landing-bg.png`) | corrigé | fe7d5a4 |
 | src/assets/avatars/avatar1-5.svg | code mort | 5 SVG jamais importés (pas embarqués, Vite ne prend que les imports) → supprimés | corrigé | fe7d5a4 |
+| src/translations/{fr,en}.json | i18n | **contrat i18n de la phase** : 29 clés ajoutées dans les deux langues à côté de leur namespace (`add.photo`, `add.max_photos`, `add.info.*` ×12, `search.cancel/hint/no_results`, `spot.photos/view_photos/no_photos`, `profile.beta/spots_added/logout`, `community_stats.riders_count/unknown_country`, `admin.photos`, `photo.alt/thumb_alt`, `nav.add_spot` ; valeurs en = texte aujourd'hui codé en dur, jetons `{query}`/`{count}`/`{index}`) ; 21 clés mortes retirées (`add.btn_photos`, `add.photo_change`, `fav.view`, `filters.difficulty`, `landing.*` ×4, `limit.*` ×2, `map.add`, `map.filter`, `profile.title`, `profile.upload_photo`, `review.avg_rating/confirm_delete/tab`, `spot.edit_add_photo/edit_delete_photo/photos_login_required`, `spot.type`), `modal.close` conservée ; accents FR corrigés : `spot.added_by` « Ajouté par », `community_stats.total_spots` « Spots publiés », `spot.edit_difficulty` « Difficulté », `review.update` « Mettre à jour », `review.placeholder` « expérience … caractères », `review.stars` « étoiles », `anon_profile.btn_signup` « Créer un compte ». 158 → 166 clés de chaque côté, `set(fr) == set(en)`. Contrôle : `02-i18n-check.py contract` (vert) ; le mode `final` est rejoué par 02-08 une fois les clés câblées par les plans de zone | corrigé | adfd06a |
+| src/components/AddSpotForm.tsx:262,293 | i18n | **IN-05** (repris de 01-REVIEW) : `t('add.photo')` sans clé, l'UI affichait « add.photo (0/5) » → clé `add.photo` ajoutée (fr/en « Photos ») ; le câblage `t('add.photo')` était déjà en place | corrigé | adfd06a |
 
 ## Mesures avant/après
 
