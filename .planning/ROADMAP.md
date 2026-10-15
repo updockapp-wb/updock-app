@@ -102,7 +102,20 @@ Plans:
   4. La mesure après optimisation, faite avec le même protocole, est meilleure que la baseline sur chaque indicateur, et le compromis visuel retenu (globe/relief conservés, différés ou retirés) est validé par l'utilisateur.
   5. Une nouvelle version est publiée sur l'App Store et le Play Store après une recette de non-régression complète sur les deux OS.
 
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+**Wave 1**
+
+- [ ] 03-01-PLAN.md — Chronométrage « carte prête » + baseline iPhone avant optimisation (FLUID-01)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 03-02-PLAN.md — Relief 3D différé (globe conservé), vérification du cache, mesure Après et validation utilisateur (FLUID-02..04)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 03-03-PLAN.md — Capacitor 8.5.3, version 1.3.0, bundle Android + émulateur, recette iPhone, publication App Store / Play Store (REL-01)
 
 **Contexte (pistes, non prescriptives) :** suspects du lag — projection globe + terrain 3D (`mapbox-dem`, exaggeration 1.5) sur mapbox-gl v2 dans la WebView Capacitor, et chargement initial des données. Leviers possibles — terrain différé ou désactivé sur mobile, cache local des spots, montée vers mapbox-gl v3. Le choix se fait **après** la baseline FLUID-01. Phase candidate à une recherche ciblée (impact du terrain/globe en WebView, coût/risque de la migration mapbox-gl v3).
 
@@ -115,4 +128,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
 | 2. Review complète du code | 9/9 | Complete   | 2026-10-15 |
-| 3. Fluidité au démarrage & release | 0/TBD | Not started | - |
+| 3. Fluidité au démarrage & release | 0/3 | Not started | - |
