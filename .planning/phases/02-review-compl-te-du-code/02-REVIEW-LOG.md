@@ -35,6 +35,10 @@ baseline_commit: 3dbc9a5
 | knip.json (nouveau) | qualité | pas de config knip : `generate.mjs` (script lancé à la main, `node email-campaigns/generate.mjs`) et `@capacitor/assets` (CLI d'icônes, `README.md`, `DEPLOY_IOS.md`) signalés à tort → `ignoreFiles: ["email-campaigns/**", ".planning/**"]` + `ignoreDependencies: ["@capacitor/assets"]`, sans `entry` (entrées par défaut du plugin Vite conservées). `.planning/**` couvre les scripts de mesure `measure/*.mjs` de 02-01 (outillage de phase, hors app) | corrigé | dbff30b |
 | package.json (devDependencies) | code mort | `depcheck` jamais référencé (knip le remplace) → `npm uninstall -D depcheck --ignore-scripts` ; lockfile : 47 entrées retirées, 0 ajoutée, aucune version modifiée | corrigé | dbff30b |
 | package.json (devDependencies) ; src/components/Map.tsx:14 | qualité | `geojson@0.5.0` (convertisseur JS jamais utilisé) déclaré alors que `import type … from 'geojson'` est résolu par `@types/geojson` → `geojson` retiré, `@types/geojson` déclaré en direct à **7946.0.16** (version déjà installée en transitif via `@types/mapbox-gl`, aucune montée ; `npm ls` → `7946.0.16 deduped`) | corrigé | dbff30b |
+| android/app/build.gradle:64-71 ; android/build.gradle:11 | code mort | **IN-01** (repris de 01-REVIEW) : bloc `try { … apply plugin: 'com.google.gms.google-services' … } catch { logger.info("… Push Notifications won't work") }` et `classpath 'com.google.gms:google-services:4.4.4'`, derniers résidus push du template Capacitor (inertes sans `google-services.json`) → supprimés. Grep `google-services\|firebase\|push-notifications` vide sur Gradle, `android/app/src`, `capacitor.settings.gradle`, Podfile, plists, entitlements, `package.json`. Gradle non lancé (ni Java ni SDK Android sur ce Mac) : **compilation Android ajoutée à la réserve Android, à clore avant REL-01** | corrigé | fe7d5a4 |
+| ios/App/App/config 2.xml | code mort | doublon Finder suivi par git, identique octet pour octet à `config.xml` (`cmp` = 0), absent de `project.pbxproj` → supprimé | corrigé | fe7d5a4 |
+| public/landing-bg.png | code mort | 945 kB copiés dans `dist` donc **embarqués dans les apps iOS et Android**, aucune référence dans le dépôt (hors `.planning`) → supprimé (hypothèse A3 : aucune page externe ne charge `/landing-bg.png`) | corrigé | fe7d5a4 |
+| src/assets/avatars/avatar1-5.svg | code mort | 5 SVG jamais importés (pas embarqués, Vite ne prend que les imports) → supprimés | corrigé | fe7d5a4 |
 
 ## Mesures avant/après
 
@@ -123,3 +127,10 @@ Baseline prise le 2026-10-15 sur `src/` identique à HEAD `3dbc9a5` (`git status
 ## Reports
 
 Alimenté par les plans de zone (reports hors zones : avis npm, dépendances, structure) et consolidé en fin de phase.
+
+| fichier:ligne | catégorie | constat | statut | commit/raison |
+|---------------|-----------|---------|--------|---------------|
+| package.json (`@capacitor/ios`, `@capacitor/android`) | bug | avis npm **GHSA-rvm3-566m-v7fv** (critique) sur `@capacitor/ios` et `@capacitor/android` `>=8.0.0 <=8.3.4` (`npm audit`, 2026-10-15) | reporté → Phase 3 (avant REL-01) | montée de version interdite en Phase 2 (décision orchestrateur n°8) ; à traiter avant la release, avec recette iOS + Android |
+| package-lock.json (transitifs) | bug | avis transitifs `ws`, `nanoid`, `source-map-js`, `protocol-buffers-schema` (et, côté outillage dev/CLI : `tar`, `handlebars`, `@xmldom/xmldom`, `vite` ≤ 7.3.4, `rollup`, `sharp`…, voir `npm audit`) | reporté | montées de version (directes ou transitives), interdites en Phase 2 ; à trier avec l'avis Capacitor en Phase 3 |
+| src/config/mapbox.ts:2 | qualité | token Mapbox public (`pk.`) codé en dur alors que `VITE_MAPBOX_TOKEN` (déclaré dans `.env`, `.env.example`, `README.md:36`) n'est jamais lu | reporté | touche la CI Xcode Cloud et les builds (variable à fournir partout avant de lire `import.meta.env`) |
+| .env | qualité | fichier `.env` suivi par git alors qu'il est listé dans `.gitignore:30` (ajouté avant la règle). Il ne contient que des clés client publiques par conception (`VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` anon, `VITE_MAPBOX_TOKEN` `pk.`), déjà embarquées dans le bundle | reporté | le dé-suivre (`git rm --cached .env`) change la façon dont la CI / les builds obtiennent la config ; à trancher avec le report du token Mapbox |
