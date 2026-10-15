@@ -44,3 +44,6 @@ supabase/.temp/
 
 # Email campaign generated output (contains contributor emails / PII — NEVER commit)
 email-campaigns/output/
+
+# Builds iOS device (scripts/install-device.sh)
+/build/
