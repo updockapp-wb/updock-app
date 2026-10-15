@@ -16,6 +16,8 @@ import SearchModal from './SearchModal';
 
 // Persists across tab remounts — fly-to runs only once per app session
 let hasFlownToUserLocation = false;
+// Chronométrage du premier affichage de la carte, loggé une seule fois par session (Phase 3, D-01)
+let hasLoggedStartupPerf = false;
 
 // Layer Styles
 const clusterLayer: LayerProps = {
@@ -266,6 +268,15 @@ export default function MapComponent({ onSpotClick, selectedSpot, isAddingSpotMo
                 mapboxAccessToken={mapboxConfig.accessToken}
                 projection={{ name: 'globe' }}
                 onLoad={() => {
+                    // 0. Chronométrage « carte prête » (ms depuis le lancement de la WebView)
+                    if (!hasLoggedStartupPerf) {
+                        hasLoggedStartupPerf = true;
+                        console.info('[perf] map-load ' + Math.round(performance.now()) + 'ms');
+                        mapRef.current?.getMap().once('idle', () => {
+                            console.info('[perf] map-idle ' + Math.round(performance.now()) + 'ms');
+                        });
+                    }
+
                     // 1. If we have a selected spot, prioritize it
                     if (selectedSpot) {
                         mapRef.current?.flyTo({
