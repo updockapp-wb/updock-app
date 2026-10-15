@@ -3,8 +3,10 @@ title: Liste de pays incomplète dans les stats communauté ("Other" + emoji dra
 area: community-stats
 priority: low
 captured: 2026-07-29
-status: active
+status: closed
 resolves_phase: 2
+closed: 2026-10-15
+close_reason: "résolu — Phase 2 REVIEW-05 : rattachement par @rapideditor/country-coder (frontières réelles), noms FR/EN, plus de drapeau XX"
 ---
 
 ## Symptome
@@ -34,3 +36,10 @@ catégorie "Other" dont l'emoji drapeau ne s'affiche pas correctement.
 ## Note
 Bug repéré pendant la Phase 2 (v2.0 refactor UI/UX). Hors scope du milestone en cours
 (fonctionnel/données, pas harmonisation design system) — voir REQUIREMENTS.md "Out of Scope".
+
+## Clôture
+
+Résolu le 2026-10-15 en Phase 2 (REVIEW-05, commit `459f1f7`) : les bounding-box et le repli `XX`
+sont remplacés par le point-dans-polygone local de `@rapideditor/country-coder` (106/106 spots
+rattachés, 18 pays, noms FR/EN via `Intl.DisplayNames`, seau « Autre » sans drapeau), vérifié sur
+iPhone en recette 02-09 (S1-S6). Détail : `02-REVIEW-LOG.md` § Stats pays et `02-QA-CHECKLIST.md` §1.9.
