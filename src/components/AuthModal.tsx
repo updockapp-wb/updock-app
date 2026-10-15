@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Mail, Lock, User } from 'lucide-react';
 import { Toast } from '@capacitor/toast';
 import { supabase } from '../lib/supabase';
@@ -22,12 +22,6 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     const [lastName, setLastName] = useState('');
     const [displayName, setDisplayName] = useState('');
     const displayNameTouched = useRef(false);
-
-    useEffect(() => {
-        if (!displayNameTouched.current) {
-            setDisplayName(firstName);
-        }
-    }, [firstName]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -100,7 +94,12 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                                     icon={User}
                                     required
                                     value={firstName}
-                                    onChange={(e) => setFirstName(e.target.value)}
+                                    onChange={(e) => {
+                                        setFirstName(e.target.value);
+                                        // Le nom affiché suit le prénom tant que l'utilisateur ne l'a pas édité
+                                        // (synchronisé ici plutôt que dans un effet : un rendu de moins par frappe).
+                                        if (!displayNameTouched.current) setDisplayName(e.target.value);
+                                    }}
                                     placeholder={t('auth.placeholder_first_name')}
                                 />
                                 <Input

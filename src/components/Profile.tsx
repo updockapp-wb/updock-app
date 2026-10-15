@@ -1,11 +1,12 @@
-import { User, CreditCard, ChevronRight, Globe, LogOut, LogIn, Shield, Camera, MapPin, BarChart2 } from 'lucide-react';
+import { User, CreditCard, ChevronRight, Globe, LogOut, Shield, Camera, MapPin, BarChart2 } from 'lucide-react';
 import { Toast } from '@capacitor/toast';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../context/useLanguage';
 import { useFavorites } from '../context/useFavorites';
 import { useAuth } from '../context/useAuth';
 import { useProfile } from '../context/useProfile';
-import { useState, useRef, useEffect, lazy, Suspense } from 'react';
+import { useSpots } from '../context/useSpots';
+import { useState, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 // Lazy-loaded at its call site: the premium chunk loads only on user tap (D-08).
 const PremiumModal = lazy(() => import('./PremiumModal'));
 import CommunityStatsScreen from './CommunityStatsScreen';
@@ -19,43 +20,39 @@ interface ProfileProps {
 }
 
 export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
-    const { t, language, setLanguage } = useLanguage();
+    const { t } = useLanguage();
     const { favorites } = useFavorites();
     const { user, signOut } = useAuth();
     const { profile, updateDisplayName, uploadAvatar } = useProfile();
-    const [spotsCount, setSpotsCount] = useState(0);
+    const { spots, loading: spotsLoading } = useSpots();
 
     const [isPremiumOpen, setIsPremiumOpen] = useState(false);
     const [editingName, setEditingName] = useState(false);
     const [nameInput, setNameInput] = useState('');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [isCommunityStatsOpen, setIsCommunityStatsOpen] = useState(false);
-    const [anonTotalSpots, setAnonTotalSpots] = useState<number | null>(null);
     const [anonTotalUsers, setAnonTotalUsers] = useState<number | null>(null);
 
-    useEffect(() => {
-        // Reset au logout : on remet le compteur à 0 quand l'utilisateur se déconnecte
-        // (même pattern que le reset du profil dans ProfileContext).
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        if (!user) { setSpotsCount(0); return; }
-        supabase
-            .from('spots')
-            .select('id', { count: 'exact', head: true })
-            .eq('user_id', user.id)
-            .then(({ count }) => setSpotsCount(count ?? 0));
-    }, [user]);
+    // Compteurs de spots dérivés de SpotsContext (spots statiques + lignes visibles sous la
+    // même RLS que les anciens `count`) : plus aucune requête relancée à chaque visite de l'onglet.
+    const spotsCount = useMemo(
+        () => (user ? spots.filter(s => s.user_id === user.id).length : 0),
+        [spots, user]
+    );
+    const anonTotalSpots = useMemo(() => spots.filter(s => s.is_approved).length, [spots]);
 
     useEffect(() => {
         if (user) return;
-        supabase
-            .from('spots')
-            .select('id', { count: 'exact', head: true })
-            .eq('is_approved', true)
-            .then(({ count }) => setAnonTotalSpots((count ?? 0) + 10)); // +10 for static spots
+        let cancelled = false;
         supabase
             .from('profiles')
             .select('id', { count: 'exact', head: true })
-            .then(({ count }) => setAnonTotalUsers(count ?? 0));
+            .then(({ count }) => {
+                if (!cancelled) setAnonTotalUsers(count ?? 0);
+            });
+        return () => {
+            cancelled = true;
+        };
     }, [user]);
 
     // Anonymous Profile Screen
@@ -82,6 +79,8 @@ export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
                 </p>
 
                 {/* Sign in button (primary) */}
+                {/* Exception DS : pas de <Button variant="primary"> (il ajoute shadow-lg shadow-sky-500/20
+                    et active:scale, absents de ce bouton plat), migration non identique. */}
                 <button
                     onClick={() => onOpenAuth?.()}
                     className="w-full max-w-[320px] bg-primary hover:bg-sky-400 text-white font-bold py-4 rounded-xl mt-8 transition-colors"
@@ -98,14 +97,14 @@ export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
                 </button>
 
                 {/* Community stats preview */}
-                {anonTotalSpots !== null && anonTotalUsers !== null && (
+                {anonTotalUsers !== null && !spotsLoading && (
                     <div className="flex items-center justify-center gap-4 mt-6">
                         <span className="text-sm text-slate-400">
-                            {anonTotalSpots} spots
+                            {anonTotalSpots} {t('community_stats.spots_count')}
                         </span>
                         <span className="text-slate-300">|</span>
                         <span className="text-sm text-slate-400">
-                            {anonTotalUsers} riders
+                            {anonTotalUsers} {t('community_stats.riders_count')}
                         </span>
                     </div>
                 )}
@@ -118,26 +117,13 @@ export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
                                 <Globe size={20} className="text-primary" />
                                 <span className="font-medium">{t('profile.language')}</span>
                             </div>
-                            <div className="flex bg-slate-100 rounded-lg p-1">
-                                <button
-                                    onClick={() => setLanguage('fr')}
-                                    className={`px-3 py-1 rounded-md text-sm font-bold transition-all ${language === 'fr' ? 'bg-white shadow text-sky-600' : 'text-slate-400'}`}
-                                >
-                                    FR
-                                </button>
-                                <button
-                                    onClick={() => setLanguage('en')}
-                                    className={`px-3 py-1 rounded-md text-sm font-bold transition-all ${language === 'en' ? 'bg-white shadow text-sky-600' : 'text-slate-400'}`}
-                                >
-                                    EN
-                                </button>
-                            </div>
+                            <LanguageToggle />
                         </div>
                     </div>
                 </div>
 
                 {/* Version */}
-                <p className="text-xs text-slate-300 mt-8">Updock v{__APP_VERSION__} (Beta)</p>
+                <p className="text-xs text-slate-300 mt-8">Updock v{__APP_VERSION__} {t('profile.beta')}</p>
             </motion.div>
         );
     }
@@ -162,103 +148,95 @@ export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
                             )}
                         </div>
                     </div>
-                    {user && (
-                        <>
-                            <button
-                                onClick={() => fileInputRef.current?.click()}
-                                className="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow-md border border-slate-100 text-primary hover:text-sky-600 transition-transform active:scale-90"
-                            >
-                                <Camera size={14} />
-                            </button>
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={async (e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                        await uploadAvatar(file);
-                                    }
-                                    e.target.value = '';
-                                }}
-                            />
-                        </>
-                    )}
+                    <button
+                        onClick={() => fileInputRef.current?.click()}
+                        className="absolute bottom-0 right-0 bg-white p-2 rounded-full shadow-md border border-slate-100 text-primary hover:text-sky-600 transition-transform active:scale-90"
+                    >
+                        <Camera size={14} />
+                    </button>
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                                try {
+                                    await uploadAvatar(file);
+                                } catch {
+                                    // uploadAvatar logue puis relance (convention des contexts) : feedback traduit ici.
+                                    Toast.show({ text: t('error.generic'), duration: 'short' });
+                                }
+                            }
+                            e.target.value = '';
+                        }}
+                    />
                 </div>
                 <div>
                     <h2 className="text-2xl font-bold text-text">
-                        {user ? (profile?.display_name || user?.email?.split('@')[0] || 'Updocker') : 'Guest'}
+                        {profile?.display_name || user.email?.split('@')[0] || 'Updocker'}
                     </h2>
-                    {user ? (
-                        <>
-                            <p className="text-slate-400 text-sm mt-1 truncate max-w-[200px]">
-                                {user.email}
-                            </p>
-                        </>
-                    ) : (
-                        <div className="flex flex-col items-start gap-2 mt-1">
-                            <button
-                                onClick={onOpenAuth}
-                                className="bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors flex items-center gap-2"
-                            >
-                                <LogIn size={14} />
-                                Sign In / Join
-                            </button>
-                        </div>
-                    )}
+                    <p className="text-slate-400 text-sm mt-1 truncate max-w-[200px]">
+                        {user.email}
+                    </p>
                 </div>
             </div>
 
             {/* Display Name Section */}
-            {user && (
-                <div className="mb-6">
-                    <label className="block text-sm font-medium text-muted mb-2">{t('profile.display_name')}</label>
-                    {editingName ? (
-                        <div className="flex gap-2">
-                            <input
-                                type="text"
-                                value={nameInput}
-                                onChange={(e) => setNameInput(e.target.value)}
-                                maxLength={30}
-                                className="flex-1 p-3 bg-background border-2 border-slate-100 rounded-xl focus:border-primary focus:outline-none font-medium"
-                                placeholder={t('profile.name_placeholder')}
-                                autoFocus
-                            />
-                            <button
-                                onClick={async () => {
-                                    if (nameInput.trim()) {
-                                        await updateDisplayName(nameInput.trim());
-                                    }
-                                    setEditingName(false);
-                                }}
-                                className="px-4 py-3 bg-primary text-white rounded-xl font-medium"
-                            >
-                                {t('profile.save')}
-                            </button>
-                        </div>
-                    ) : (
+            <div className="mb-6">
+                <label className="block text-sm font-medium text-muted mb-2">{t('profile.display_name')}</label>
+                {editingName ? (
+                    <div className="flex gap-2">
+                        {/* Exception DS : <Input variant="light"> intègre son propre label et un autre
+                            gabarit, rendu différent dans cette rangée nom + bouton ; migration non identique. */}
+                        <input
+                            type="text"
+                            value={nameInput}
+                            onChange={(e) => setNameInput(e.target.value)}
+                            maxLength={30}
+                            className="flex-1 p-3 bg-background border-2 border-slate-100 rounded-xl focus:border-primary focus:outline-none font-medium"
+                            placeholder={t('profile.name_placeholder')}
+                            autoFocus
+                        />
                         <button
-                            onClick={() => {
-                                setNameInput(profile?.display_name || '');
-                                setEditingName(true);
+                            onClick={async () => {
+                                if (nameInput.trim()) {
+                                    try {
+                                        await updateDisplayName(nameInput.trim());
+                                    } catch {
+                                        // updateDisplayName logue puis relance (convention des contexts).
+                                        Toast.show({ text: t('error.generic'), duration: 'short' });
+                                    }
+                                }
+                                setEditingName(false);
                             }}
-                            className="w-full text-left p-3 bg-background rounded-xl font-medium text-slate-900 hover:bg-slate-100 transition-colors"
+                            className="px-4 py-3 bg-primary text-white rounded-xl font-medium"
                         >
-                            {profile?.display_name || t('profile.set_name')}
+                            {t('profile.save')}
                         </button>
-                    )}
-                </div>
-            )}
+                    </div>
+                ) : (
+                    <button
+                        onClick={() => {
+                            setNameInput(profile?.display_name || '');
+                            setEditingName(true);
+                        }}
+                        className="w-full text-left p-3 bg-background rounded-xl font-medium text-slate-900 hover:bg-slate-100 transition-colors"
+                    >
+                        {profile?.display_name || t('profile.set_name')}
+                    </button>
+                )}
+            </div>
 
             {/* Stats Grid */}
             <div className="grid grid-cols-2 gap-4 mb-8">
                 <Card>
-                    <p className="text-slate-400 text-xs font-bold uppercase mb-1">Spots Added</p>
+                    <p className="text-slate-400 text-xs font-bold uppercase mb-1">{t('profile.spots_added')}</p>
                     <p className="text-2xl font-black text-text">{spotsCount}</p>
                 </Card>
                 <Card>
-                    <p className="text-slate-400 text-xs font-bold uppercase mb-1">Favorites</p>
+                    <p className="text-slate-400 text-xs font-bold uppercase mb-1">{t('nav.favorites')}</p>
                     <p className="text-2xl font-black text-text">{favorites.length}</p>
                 </Card>
             </div>
@@ -287,20 +265,7 @@ export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
                         <Globe size={20} className="text-primary" />
                         <span className="font-medium">{t('profile.language')}</span>
                     </div>
-                    <div className="flex bg-slate-100 rounded-lg p-1">
-                        <button
-                            onClick={() => setLanguage('fr')}
-                            className={`px-3 py-1 rounded-md text-sm font-bold transition-all ${language === 'fr' ? 'bg-white shadow text-sky-600' : 'text-slate-400'}`}
-                        >
-                            FR
-                        </button>
-                        <button
-                            onClick={() => setLanguage('en')}
-                            className={`px-3 py-1 rounded-md text-sm font-bold transition-all ${language === 'en' ? 'bg-white shadow text-sky-600' : 'text-slate-400'}`}
-                        >
-                            EN
-                        </button>
-                    </div>
+                    <LanguageToggle />
                 </div>
 
                 <div
@@ -328,15 +293,13 @@ export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
                 )}
             </div>
 
-            {user && (
-                <Button variant="secondary" size="lg" onClick={() => signOut().catch(() => Toast.show({ text: t('error.generic'), duration: 'short' }))} className="w-full mb-8">
-                    <LogOut size={18} />
-                    Log Out
-                </Button>
-            )}
+            <Button variant="secondary" size="lg" onClick={() => signOut().catch(() => Toast.show({ text: t('error.generic'), duration: 'short' }))} className="w-full mb-8">
+                <LogOut size={18} />
+                {t('profile.logout')}
+            </Button>
 
             <div className="mt-auto text-center pb-8">
-                <p className="text-xs text-slate-300">Updock v{__APP_VERSION__} (Beta)</p>
+                <p className="text-xs text-slate-300">Updock v{__APP_VERSION__} {t('profile.beta')}</p>
             </div>
 
             {isPremiumOpen && (
@@ -349,6 +312,27 @@ export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
                 isOpen={isCommunityStatsOpen}
                 onClose={() => setIsCommunityStatsOpen(false)}
             />
+        </div>
+    );
+}
+
+// Sélecteur FR/EN partagé par les branches anonyme et connectée (composant local, non exporté).
+function LanguageToggle() {
+    const { language, setLanguage } = useLanguage();
+    return (
+        <div className="flex bg-slate-100 rounded-lg p-1">
+            <button
+                onClick={() => setLanguage('fr')}
+                className={`px-3 py-1 rounded-md text-sm font-bold transition-all ${language === 'fr' ? 'bg-white shadow text-sky-600' : 'text-slate-400'}`}
+            >
+                FR
+            </button>
+            <button
+                onClick={() => setLanguage('en')}
+                className={`px-3 py-1 rounded-md text-sm font-bold transition-all ${language === 'en' ? 'bg-white shadow text-sky-600' : 'text-slate-400'}`}
+            >
+                EN
+            </button>
         </div>
     );
 }

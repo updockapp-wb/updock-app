@@ -15,7 +15,7 @@ export default function PremiumModal({ isOpen, onClose }: PremiumModalProps) {
         <Modal isOpen={isOpen} onClose={onClose} surface="light" layout="center">
             <button
                 onClick={onClose}
-                aria-label="Close"
+                aria-label={t('modal.close')}
                 className="absolute top-4 right-4 p-2 bg-slate-100 rounded-full text-muted hover:bg-slate-200 transition-colors"
             >
                 <X size={20} />

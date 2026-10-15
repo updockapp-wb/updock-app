@@ -14,7 +14,7 @@ export default function WelcomeScreen({ onClose }: WelcomeScreenProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[6000] bg-slate-900 flex items-center justify-center p-6 text-center overflow-hidden"
+            className="fixed inset-0 z-[6000] bg-secondary flex items-center justify-center p-6 text-center overflow-hidden"
         >
             {/* Background Decorations */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -43,7 +43,7 @@ export default function WelcomeScreen({ onClose }: WelcomeScreenProps) {
                     initial={{ scale: 0, rotate: -20 }}
                     animate={{ scale: 1, rotate: 0 }}
                     transition={{ type: "spring", damping: 12, stiffness: 200, delay: 0.2 }}
-                    className="w-24 h-24 bg-gradient-to-br from-sky-400 to-blue-600 rounded-[32px] mx-auto mb-8 flex items-center justify-center shadow-2xl shadow-sky-500/40 relative"
+                    className="w-24 h-24 bg-gradient-to-br from-sky-400 to-blue-600 rounded-4xl mx-auto mb-8 flex items-center justify-center shadow-2xl shadow-sky-500/40 relative"
                 >
                     <Waves size={48} className="text-white" />
                     <motion.div
