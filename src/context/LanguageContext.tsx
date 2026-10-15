@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 
 import fr from '../translations/fr.json';
 import en from '../translations/en.json';
@@ -17,19 +17,26 @@ export interface LanguageContextType {
 export function LanguageProvider({ children }: { children: ReactNode }) {
     const [language, setLanguage] = useState<Language>(() => {
         const saved = localStorage.getItem('updock_language');
-        return (saved as Language) || 'fr'; // Default to French
+        // Une valeur inconnue (stockage corrompu) donnerait un dictionnaire `undefined` et ferait
+        // planter t() dans toute l'app : on retombe sur le français par défaut.
+        return saved === 'fr' || saved === 'en' ? saved : 'fr'; // Default to French
     });
 
     useEffect(() => {
         localStorage.setItem('updock_language', language);
     }, [language]);
 
-    const t = (key: string): string => {
+    // `t` est consommé par presque tous les composants : stable tant que la langue ne change pas.
+    // Le repli `|| key` est un invariant (une clé absente s'affiche telle quelle, jamais vide).
+    const t = useCallback((key: string): string => {
         return dictionaries[language][key] || key;
-    };
+    }, [language]);
+
+    // setLanguage est un setter React, stable par construction.
+    const value = useMemo(() => ({ language, setLanguage, t }), [language, t]);
 
     return (
-        <LanguageContext.Provider value={{ language, setLanguage, t }}>
+        <LanguageContext.Provider value={value}>
             {children}
         </LanguageContext.Provider>
     );

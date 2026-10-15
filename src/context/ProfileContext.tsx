@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './useAuth';
 import { ProfileContext } from './useProfile';
@@ -27,8 +27,15 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
             // (comportement T-05-01 validé par la recette — ne pas retirer).
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setProfile(null);
+            // Un fetch annulé par le logout (garde `cancelled` ci-dessous) ne remet plus
+            // isLoading à false : on le fait ici pour ne pas rester bloqué en chargement.
+            setIsLoading(false);
             return;
         }
+
+        // IN-04 : si `user` change (logout, changement de compte) pendant la requête, la réponse
+        // tardive ne doit pas écrire le profil de l'utilisateur précédent.
+        let cancelled = false;
 
         const fetchProfile = async () => {
             setIsLoading(true);
@@ -38,6 +45,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
                 .eq('id', user.id)
                 .single();
 
+            if (cancelled) return;
             if (data && !error) {
                 setProfile({
                     display_name: data.display_name ?? null,
@@ -48,9 +56,12 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         };
 
         fetchProfile();
+        return () => {
+            cancelled = true;
+        };
     }, [user]);
 
-    const updateDisplayName = async (name: string) => {
+    const updateDisplayName = useCallback(async (name: string) => {
         if (!user) return;
 
         const { error } = await supabase
@@ -64,9 +75,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
         // Optimistic update
         setProfile(prev => prev ? { ...prev, display_name: name } : prev);
-    };
+    }, [user]);
 
-    const uploadAvatar = async (file: File) => {
+    const uploadAvatar = useCallback(async (file: File) => {
         if (!user) return;
 
         const fileExt = file.name.split('.').pop();
@@ -96,10 +107,16 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
         // Update local profile state with new avatar_url
         setProfile(prev => prev ? { ...prev, avatar_url: publicUrl } : prev);
-    };
+    }, [user]);
+
+    // Value stable tant que le profil ne change pas (REVIEW-04, cohérence avec les autres Providers).
+    const value = useMemo(
+        () => ({ profile, isLoading, updateDisplayName, uploadAvatar }),
+        [profile, isLoading, updateDisplayName, uploadAvatar]
+    );
 
     return (
-        <ProfileContext.Provider value={{ profile, isLoading, updateDisplayName, uploadAvatar }}>
+        <ProfileContext.Provider value={value}>
             {children}
         </ProfileContext.Provider>
     );
