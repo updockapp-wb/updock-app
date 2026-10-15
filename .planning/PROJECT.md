@@ -43,10 +43,10 @@ Milestone précédent (1.2.0 Refactor UI/UX & Performance) livré et archivé da
 - ✓ Spot ownership (uploader affiché, édition créateur/admin) — v1.1.3
 - ✓ Statistiques communauté — v1.1.3
 - ✓ Design system centralisé + bundle allégé — 1.2.0
+- ✓ Retrait complet de la feature Sessions et des notifications push (front, natif iOS/Android, backend désactivé sans perte de données) — Validated in Phase 1: Retrait des Sessions & des notifications push (v1.3.0 ; recette Android reportée, faute d'appareil)
 
 ### Active
 
-- [ ] Retrait complet de la feature Sessions (voir REQUIREMENTS.md)
 - [ ] Code revu zone par zone : propre, cohérent, performant
 - [ ] Carte fluide dès l'ouverture de l'app
 
@@ -105,4 +105,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-10-10 — milestone v1.3.0 Nettoyage & Fluidité démarré*
+*Last updated: 2026-10-15 — Phase 1 (retrait Sessions & push) terminée*
