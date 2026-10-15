@@ -12,7 +12,7 @@ Protocole :
 
 | Mesure | Build (hash) | map-load médiane (ms) | map-idle médiane (ms) | Ressenti zoom/pan (utilisateur) | Remarque |
 |--------|--------------|-----------------------|-----------------------|---------------------------------|----------|
-| Avant  |              |                       |                       |                                 |          |
+| Avant  | 4ed55e0      | 949                   | 4459                  |                                 | map-idle bruts : 4769 / 949 / 4459 ms (map-load bruts : 1109 / 949 / 815 ms). Au lancement 2, idle est survenu dès le load (949 ms). Globe, fog et relief actifs. |
 | Après  |              |                       |                       |                                 |          |
 
 ## 2. Cache des spots (FLUID-03)
