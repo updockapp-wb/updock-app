@@ -46,10 +46,15 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
             return;
         }
 
+        let cancelled = false;
         const fetchFavorites = async () => {
             const { data, error } = await supabase
                 .from('favorites')
                 .select('spot_id');
+
+            // Logout ou changement de compte pendant la requête : ne pas réécrire les favoris
+            // du compte précédent (state + cache) par-dessus la purge.
+            if (cancelled) return;
 
             if (error) {
                 console.error('Error fetching favorites:', error);
@@ -68,6 +73,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         };
 
         fetchFavorites();
+        return () => { cancelled = true; };
     }, [user]);
 
     // Save to local storage whenever favorites change

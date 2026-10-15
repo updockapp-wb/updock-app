@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { getDistance } from '../utils/distance';
 import { Geolocation } from '@capacitor/geolocation';
 import { SpotsContext } from './useSpots';
+import { useAuth } from './useAuth';
 
 // Shape of a spot row as returned by Supabase (`spots` table). `type` is stored either
 // as a JSON-encoded string or a raw array depending on how the row was written.
@@ -171,12 +172,19 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
             .slice(0, 10);
     }, [spots, userLocation]);
 
-    // Fetch spots from Supabase
+    // Fetch spots from Supabase — une fois la session connue, puis à chaque connexion/déconnexion :
+    // la RLS renvoie aussi les spots en attente de l'utilisateur (tous pour l'admin), qui doivent
+    // apparaître après un login et disparaître du state et du cache après un logout.
+    const { user, loading: authLoading } = useAuth();
+    const userId = user?.id;
     useEffect(() => {
-        fetchSpots();
-    }, []);
+        if (authLoading) return;
+        let cancelled = false;
+        fetchSpots(() => cancelled);
+        return () => { cancelled = true; };
+    }, [authLoading, userId]);
 
-    const fetchSpots = async () => {
+    const fetchSpots = async (isCancelled: () => boolean) => {
         try {
             const { data, error } = await supabase
                 .from('spots')
@@ -184,6 +192,9 @@ export function SpotsProvider({ children }: { children: ReactNode }) {
                 .order('created_at', { ascending: false });
 
             if (error) throw error;
+
+            // Réponse d'une session précédente (login/logout entre-temps) : ne pas l'écrire.
+            if (isCancelled()) return;
 
             if (data) {
                 // Map DB spots
