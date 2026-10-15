@@ -6,16 +6,15 @@ import { type Review } from './ReviewForm';
 interface ReviewListProps {
   reviews: Review[];
   isLoading: boolean;
-  currentUserId: string | undefined;
 }
 
 export default function ReviewList({ reviews, isLoading }: ReviewListProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   if (isLoading) {
     return (
       <div className="flex justify-center py-8">
-        <div className="w-6 h-6 border-2 border-sky-500 border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -56,9 +55,10 @@ export default function ReviewList({ reviews, isLoading }: ReviewListProps) {
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-slate-800 truncate">{displayName}</p>
+                <p className="text-sm font-bold text-text truncate">{displayName}</p>
                 <p className="text-xs text-slate-400">
-                  {new Date(review.created_at).toLocaleDateString()}
+                  {/* Locale de l'app, pas celle de l'appareil (même pattern que CommunityStatsScreen) */}
+                  {new Date(review.created_at).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US')}
                 </p>
               </div>
             </div>

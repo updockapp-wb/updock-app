@@ -530,7 +530,6 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                         <ReviewList
                             reviews={reviews.filter(r => r.user_id !== user?.id)}
                             isLoading={isLoadingReviews}
-                            currentUserId={user?.id}
                         />
                     </div>
                 )}
