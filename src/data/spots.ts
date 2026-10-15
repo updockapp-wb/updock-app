@@ -1,5 +1,8 @@
 export type StartType = 'Dockstart' | 'Rockstart' | 'Dropstart' | 'Deadstart' | 'Rampstart' | 'Beachstart';
 
+// Liste unique des types de spot, dans l'ordre d'affichage des sélecteurs (ajout, édition, admin).
+export const START_TYPES: StartType[] = ['Dockstart', 'Rockstart', 'Dropstart', 'Deadstart', 'Rampstart', 'Beachstart'];
+
 export interface Spot {
     id: string;
     name: string;

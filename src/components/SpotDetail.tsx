@@ -1,5 +1,6 @@
 import { X, Heart, Wind, Waves, MapPin, ChevronLeft, ChevronRight, Share2, Star, MessageSquare, Lock, Pencil, Save, Plus, Trash2, User as UserIcon } from 'lucide-react';
-import { type Spot, type StartType } from '../data/spots';
+import { START_TYPES, type Spot } from '../data/spots';
+import { ADMIN_EMAIL } from '../config/admin';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFavorites } from '../context/useFavorites';
 import { useLanguage } from '../context/useLanguage';
@@ -295,7 +296,7 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                                     </div>
                                 )}
                                 <span className="text-muted">{uploaderProfile.display_name || t('review.anonymous')}</span>
-                                {(user?.id === spot.user_id || user?.email === 'updock.app@gmail.com') && (
+                                {(user?.id === spot.user_id || user?.email === ADMIN_EMAIL) && (
                                     <>
                                         <span className="text-slate-300">·</span>
                                         <button
@@ -565,7 +566,7 @@ export default function SpotDetail({ spot, onClose, onOpenAuth }: SpotDetailProp
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-2">{t('spot.edit_type')}</label>
                                 <div className="flex flex-wrap gap-2">
-                                    {(['Dockstart', 'Rockstart', 'Dropstart', 'Deadstart', 'Rampstart', 'Beachstart'] as StartType[]).map(tp => (
+                                    {START_TYPES.map(tp => (
                                         <button
                                             key={tp}
                                             onClick={() => {

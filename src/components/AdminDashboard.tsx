@@ -4,7 +4,7 @@ import { useSpots } from '../context/useSpots';
 import { useLanguage } from '../context/useLanguage';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
-import { type Spot, type StartType } from '../data/spots';
+import { START_TYPES, type Spot } from '../data/spots';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import Modal from '../ui/Modal';
@@ -253,7 +253,7 @@ export default function AdminDashboard({ isOpen, onClose, onSpotSelect }: AdminD
                                                 <div>
                                                     <label className="block text-sm font-medium text-slate-700 mb-2">{t('spot.edit_type')}</label>
                                                     <div className="flex flex-wrap gap-2">
-                                                        {(['Dockstart', 'Rockstart', 'Dropstart', 'Deadstart', 'Rampstart', 'Beachstart'] as StartType[]).map(tp => (
+                                                        {START_TYPES.map(tp => (
                                                             <button
                                                                 key={tp}
                                                                 onClick={() => {

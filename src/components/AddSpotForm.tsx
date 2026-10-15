@@ -1,7 +1,7 @@
 import { MapPin, Camera, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { type StartType } from '../data/spots';
+import { START_TYPES, type StartType } from '../data/spots';
 import { useSpots } from '../context/useSpots';
 import { useLanguage } from '../context/useLanguage';
 import Input from '../ui/Input';
@@ -194,17 +194,17 @@ export default function AddSpotForm({ isOpen, onClose, onSubmit, position }: Add
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-2">{t('add.type')}</label>
                                 <div className="flex flex-wrap gap-2">
-                                    {['Dockstart', 'Rockstart', 'Dropstart', 'Deadstart', 'Rampstart', 'Beachstart'].map((startType) => (
+                                    {START_TYPES.map(tp => (
                                         <button
-                                            key={startType}
+                                            key={tp}
                                             type="button"
-                                            onClick={() => toggleType(startType as StartType)}
+                                            onClick={() => toggleType(tp)}
                                             className={`py-2 px-3 rounded-xl text-xs font-bold border-2 transition-all flex-grow
-                                                ${type.includes(startType as StartType)
+                                                ${type.includes(tp)
                                                     ? 'border-primary bg-sky-50 text-sky-600'
                                                     : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'}`}
                                         >
-                                            {startType}
+                                            {tp}
                                         </button>
                                     ))}
                                 </div>

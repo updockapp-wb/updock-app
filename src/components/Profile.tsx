@@ -11,6 +11,7 @@ import { useState, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 const PremiumModal = lazy(() => import('./PremiumModal'));
 import CommunityStatsScreen from './CommunityStatsScreen';
 import { supabase } from '../lib/supabase';
+import { ADMIN_EMAIL } from '../config/admin';
 import Card from '../ui/Card';
 import Button from '../ui/Button';
 
@@ -128,7 +129,7 @@ export default function Profile({ onOpenAuth, onAdminClick }: ProfileProps) {
         );
     }
 
-    const isAdmin = user?.email === 'updock.app@gmail.com';
+    const isAdmin = user?.email === ADMIN_EMAIL;
 
     return (
         <div className="w-full h-full flex flex-col p-6 overflow-y-auto bg-background">
