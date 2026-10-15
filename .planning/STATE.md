@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
 status: executing
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-10-10T15:18:31.224Z"
-last_activity: 2026-10-10
+stopped_at: Completed 01-04-PLAN.md
+last_updated: "2026-10-15T17:32:38.578Z"
+last_activity: 2026-10-15
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 2
-  percent: 0
+  completed_plans: 4
+  percent: 33
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-10-10)
 ## Current Position
 
 Phase: 01 (Retrait des Sessions & des notifications push) — EXECUTING
-Plan: 2 of 4
-Status: Ready to execute
-Last activity: 2026-10-10
+Plan: 4 of 4
+Status: Plans complete — vérification de phase en attente
+Last activity: 2026-10-15
 
-Progress: [█████░░░░░] 50%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Progress: [█████░░░░░] 50%
 
 *Updated after each plan completion*
 | Phase 01 P03 | 2 min | 3 tasks | 14 files |
+| Phase 01 P04 | 15 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -74,6 +75,7 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 - Pas d'infra de test : validation par recette manuelle sur device (iOS + Android) à chaque phase
 - [Phase 01]: 01-03 : modifications Xcode 27 de l'utilisateur committées à part (chore(ios)) avant toute édition native
 - [Phase 01]: 01-03 : prompt de localisation iOS = « Updock uses your location to show nearby pumpfoil spots. »
+- [Phase 01]: 01-04 : recette Phase 1 passed avec réserve Android (iOS validé intégralement, Android ni compilé ni recetté faute d'appareil/SDK — reporté)
 
 ### Pending Todos
 
@@ -103,11 +105,13 @@ Voir `.planning/todos/` :
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
 | Bug | Notifications push session non reçues sur iPhone (webhook OK, tokens manquants) | Clos sans objet (Phase 1, CLEAN-05) — 2026-10-11 | Clôture v1.1.3 |
+| QA | Recette Android Phase 1 (V5/V1/V2/§1 + compilation Gradle) à faire dès qu'un appareil Android ou le SDK est disponible — au plus tard avant REL-01 (voir 01-QA-CHECKLIST.md, réserve) | Reporté — pas d'appareil Android ni de SDK | Phase 1 (2026-10-15) |
+| Security | Révocation de la clé du compte de service Firebase dans Google Cloud Console (M2) | Recommandé, non confirmé | Phase 1 (2026-10-15) |
 | Future | Suppression définitive des tables sessions / push tokens | Reporté — quand plus aucune version installée ne les lit | v1.3.0 |
 | Future | Refactor du type de spot stocké en JSON string | Reporté | v1.1.3 |
 
 ## Session Continuity
 
-Last session: 2026-10-10T15:18:24.268Z
-Stopped at: Completed 01-03-PLAN.md
+Last session: 2026-10-15T17:32:38.575Z
+Stopped at: Completed 01-04-PLAN.md
 Resume file: None

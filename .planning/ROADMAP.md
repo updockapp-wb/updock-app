@@ -46,7 +46,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-04-PLAN.md — Clôture todo/debug + checklist de recette, ancien build store d'abord puis nouveau build iPhone + Android (wave 3)
+- [x] 01-04-PLAN.md — Clôture todo/debug + checklist de recette, ancien build store d'abord puis nouveau build iPhone + Android (wave 3)
 
 ### Phase 2: Review complète du code
 
@@ -88,6 +88,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Retrait des Sessions & des notifications push | 3/4 | In Progress|  |
+| 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
 | 2. Review complète du code | 0/TBD | Not started | - |
 | 3. Fluidité au démarrage & release | 0/TBD | Not started | - |
