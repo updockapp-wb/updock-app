@@ -69,7 +69,7 @@ function NavBar({ activeTab, onTabChange, onAddSpotClick, isVertical = false, us
                     >
                         <Plus size={20} strokeWidth={2.5} />
                         <div className="flex items-center gap-1">
-                            <span className="text-sm font-bold">Add Spot</span>
+                            <span className="text-sm font-bold">{t('nav.add_spot')}</span>
                             {!user && <Lock size={12} className="text-white/70" />}
                         </div>
                     </button>

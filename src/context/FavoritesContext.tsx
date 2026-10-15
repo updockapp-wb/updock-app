@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './useAuth';
 import { cacheSpotImages } from '../utils/offline';
@@ -14,7 +14,15 @@ export interface FavoritesContextType {
 export function FavoritesProvider({ children }: { children: ReactNode }) {
     const [favorites, setFavorites] = useState<string[]>(() => {
         const cached = localStorage.getItem('updock_favorites_cache');
-        return cached ? JSON.parse(cached) : [];
+        if (!cached) return [];
+        // Un cache corrompu ne doit pas faire planter le Provider racine (toute l'app) :
+        // même garde que le cache des spots (SpotsContext).
+        try {
+            return JSON.parse(cached);
+        } catch (e) {
+            console.error('Failed to parse cached favorites:', e);
+            return [];
+        }
     });
     const { user } = useAuth();
     const { spots } = useSpots();
@@ -30,6 +38,10 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     // Fetch favorites when user connects
     useEffect(() => {
         if (!user) {
+            // Au logout, vider aussi le cache local : sur un appareil partagé, un autre compte
+            // ne doit pas retrouver les favoris du précédent (l'effet d'écriture plus bas ne
+            // persiste que si la liste est non vide, il ne l'aurait jamais effacé).
+            localStorage.removeItem('updock_favorites_cache');
             setFavorites([]);
             return;
         }
@@ -65,7 +77,10 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         }
     }, [favorites]);
 
-    const toggleFavorite = async (spotId: string) => {
+    // `toggleFavorite` et `isFavorite` sont stables tant que `user`/`favorites` ne changent pas,
+    // et la `value` est mémoïsée : un changement de `spots` (lu via spotsRef) ne re-rend plus
+    // les consommateurs de useFavorites() (REVIEW-04).
+    const toggleFavorite = useCallback(async (spotId: string) => {
         if (!user) return;
 
         const isCurrentlyFavorite = favorites.includes(spotId);
@@ -96,7 +111,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
                 if (error) throw error;
 
                 // If added, cache images
-                const spot = spots.find(s => s.id === spotId);
+                const spot = spotsRef.current.find(s => s.id === spotId);
                 if (spot) cacheSpotImages(spot.image_urls);
             }
         } catch (err) {
@@ -111,12 +126,17 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
             // le feedback traduit (t()) — le context n'a pas acces a i18n (Pitfall 4).
             throw err;
         }
-    };
+    }, [user, favorites]);
 
-    const isFavorite = (spotId: string) => favorites.includes(spotId);
+    const isFavorite = useCallback((spotId: string) => favorites.includes(spotId), [favorites]);
+
+    const value = useMemo(
+        () => ({ favorites, toggleFavorite, isFavorite }),
+        [favorites, toggleFavorite, isFavorite]
+    );
 
     return (
-        <FavoritesContext.Provider value={{ favorites, toggleFavorite, isFavorite }}>
+        <FavoritesContext.Provider value={value}>
             {children}
         </FavoritesContext.Provider>
     );
