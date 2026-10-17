@@ -125,9 +125,9 @@ Voir `.planning/todos/` :
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
 | Bug | Notifications push session non reçues sur iPhone (webhook OK, tokens manquants) | Clos sans objet (Phase 1, CLEAN-05) — 2026-10-11 | Clôture v1.1.3 |
-| QA | Recette Android Phase 1 (V5/V1/V2/§1) + compilation Gradle après retrait du bloc google-services (02-02, IN-01) + recette Phase 2 (02-QA-CHECKLIST §1/§2, V8) à faire dès qu'un appareil Android ou le SDK est disponible — au plus tard avant REL-01 (voir 01-QA-CHECKLIST.md et 02-QA-CHECKLIST.md, réserve) | Reporté — pas d'appareil Android ni de SDK | Phase 1 (2026-10-15) |
+| QA | Recette Android Phase 1 (V5/V1/V2/§1) + compilation Gradle après retrait du bloc google-services (02-02, IN-01) + recette Phase 2 (02-QA-CHECKLIST §1/§2, V8) | Levée par compilation Gradle + test de fumée émulateur (Phase 3, D-08) ; recette sur appareil physique reportée | Phase 1 (2026-10-15) |
 | Security | Révocation de la clé du compte de service Firebase dans Google Cloud Console (M2) | ✅ Fait (2026-10-15) | Phase 1 (2026-10-15) |
-| Security | Avis GHSA-rvm3-566m-v7fv (Capacitor 8.0.0–8.3.4, `@capacitor/ios` et `@capacitor/android`) : montée de version en Phase 3, avant REL-01, avec recette iOS + Android | Reporté → Phase 3 | Phase 2 (2026-10-15) |
+| Security | Avis GHSA-rvm3-566m-v7fv (Capacitor 8.0.0–8.3.4, `@capacitor/ios` et `@capacitor/android`) | ✅ Fait (Phase 3) — Capacitor 8.5.3 | Phase 2 (2026-10-15) |
 | Future | Suppression définitive des tables sessions / push tokens | Reporté — quand plus aucune version installée ne les lit | v1.3.0 |
 | Future | Refactor du type de spot stocké en JSON string | Reporté | v1.1.3 |
 

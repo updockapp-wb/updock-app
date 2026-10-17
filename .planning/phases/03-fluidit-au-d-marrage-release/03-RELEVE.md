@@ -49,3 +49,23 @@ Validation utilisateur sur le build Après (d72c2b9) : spots affichés immédiat
 - **Version** : `package.json` 1.3.0, iOS `MARKETING_VERSION = 1.3.0` / `CURRENT_PROJECT_VERSION = 8` (Debug et Release), Android `versionCode 9` / `versionName "1.3.0"` (D-10). Commit f24b5c2.
 - **Gates** : `npx tsc -b`, `npm run lint`, `npx knip --no-progress`, `npm run build` en code 0 ; `npx cap sync` OK (pod install) ; build iOS simulateur `** BUILD SUCCEEDED **`.
 - **iPhone** : build f24b5c2 installé par `scripts/install-device.sh` (Debug, signé) ; `devicectl device info apps` affiche Updock 1.3.0 (8). Le lancement automatique a échoué car l'iPhone était verrouillé (`Locked`), sans effet sur l'installation.
+
+### Android : compilation et test de fumée en émulateur (Task 2, 2026-10-17, D-08)
+
+Pas d'appareil Android : la réserve Android des Phases 1 et 2 est levée par la compilation Gradle et un test de fumée en émulateur, sans appareil physique (risque accepté par l'utilisateur, D-08).
+
+- **Environnement** : OpenJDK 21.0.12 (`openjdk@21` Homebrew), SDK `/opt/homebrew/share/android-commandlinetools` : platforms android-36 (r2), platform-tools 37.0.1, emulator 37.2.12, image `system-images;android-36;google_apis;arm64-v8a` (r7, l'image API 36 existait, pas de repli sur 35). AGP 8.13.0, Gradle 8.14.3.
+- **Gradle** : `./gradlew bundleRelease assembleDebug` au HEAD f311a30 (code applicatif identique à f24b5c2, seul 03-RELEVE.md diffère) → `BUILD SUCCESSFUL in 38s`. Aucun plugin google-services appliqué (`grep -c google-services android/build.gradle android/app/build.gradle` = 0 / 0), donc la compilation après le retrait du bloc google-services (02-02, IN-01) est validée.
+- **Bundle** : `android/app/build/outputs/bundle/release/app-release.aab`, 16 Mo (16 506 631 octets), non suivi par git. Signature vérifiée par `keytool -printcert -jarfile` : un signataire (`META-INF/UPDOCK-K.RSA`), certificat RSA 2048 bits SHA256withRSA, propriétaire `CN=Wallace, OU=Development, O=Updock`, valide jusqu'en 2053, SHA-256 `4A:03:15:36:…:3D:78:C5:44`. APK debug : `com.updock.app.wandrille`, versionCode 9, versionName 1.3.0.
+- **Émulateur** : AVD `updock_api36` (pixel_7, 1080x2400), lancé avec `-gpu host` (rendu de la carte correct, pas besoin de `swiftshader_indirect`), démarré en ~35 s. Permission de localisation accordée, position simulée près du lac d'Aydat (`geo fix`).
+
+| Point | Résultat |
+|-------|----------|
+| (a) Lancement | OK : démarrage à froid (`am start` 5,6 s), pas de crash, process vivant jusqu'à la fin du test |
+| (b) Carte | OK : globe satellite, clusters (« 90 », « 2 ») et spots isolés affichés ; zoom (bouton +) et pan (swipes) sans blocage ; `flyTo` vers la position simulée effectué |
+| (c) Fiche spot | OK : recherche « Aydat » → « Lac d'Aydat » (DOCKSTART) ; fiche ouverte (coordonnées, Ajouté par David, Y Aller, onglets Info / Avis 1), fermée par la croix |
+| (d) Ajout | OK : le bouton + ouvre l'invite de connexion « Bon retour » (non connecté), fermée sans soumission |
+| Crash log | `adb logcat -d -b crash` vide (0 ligne) |
+
+Information (non comparée à l'iPhone) : `[perf] map-load 16145ms`, `[perf] map-idle 16148ms` au premier lancement sur un émulateur fraîchement démarré (initialisation WebView et réseau à froid de l'émulateur).
+
