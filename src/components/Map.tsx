@@ -18,11 +18,6 @@ import SearchModal from './SearchModal';
 let hasFlownToUserLocation = false;
 // Chronométrage du premier affichage de la carte, loggé une seule fois par session (Phase 3, D-01)
 let hasLoggedStartupPerf = false;
-// Relief 3D différé (Phase 3, D-04) : charger le DEM au premier rendu fait saccader zoom/pan
-// juste après l'ouverture. On l'active au plus tôt TERRAIN_DELAY_MS après load, carte au repos.
-// Une fois activé dans la session, les remontages d'onglet l'affichent tout de suite.
-const TERRAIN_DELAY_MS = 3000;
-let hasEnabledTerrain = false;
 
 // Layer Styles
 const clusterLayer: LayerProps = {
@@ -123,13 +118,6 @@ export default function MapComponent({ onSpotClick, selectedSpot, isAddingSpotMo
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [newSpotPosition, setNewSpotPosition] = useState<[number, number] | null>(null);
-
-    // Relief 3D différé (voir TERRAIN_DELAY_MS)
-    const [terrainEnabled, setTerrainEnabled] = useState(hasEnabledTerrain);
-    const terrainTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    useEffect(() => () => {
-        if (terrainTimerRef.current) clearTimeout(terrainTimerRef.current);
-    }, []);
 
     // Effect: Fly to selected spot
     useEffect(() => {
@@ -291,24 +279,6 @@ export default function MapComponent({ onSpotClick, selectedSpot, isAddingSpotMo
                         });
                     }
 
-                    // 0b. Relief 3D différé : jamais pendant l'animation initiale ni pendant un geste
-                    if (!hasEnabledTerrain) {
-                        terrainTimerRef.current = setTimeout(() => {
-                            const map = mapRef.current?.getMap();
-                            if (!map) return;
-                            const enable = () => {
-                                hasEnabledTerrain = true;
-                                setTerrainEnabled(true);
-                                console.info('[perf] terrain-on ' + Math.round(performance.now()) + 'ms' + (map.getSource('mapbox-dem') ? '' : ' (source mapbox-dem absente du style)'));
-                            };
-                            if (map.isMoving() || !map.areTilesLoaded()) {
-                                map.once('idle', enable);
-                            } else {
-                                enable();
-                            }
-                        }, TERRAIN_DELAY_MS);
-                    }
-
                     // 1. If we have a selected spot, prioritize it
                     if (selectedSpot) {
                         mapRef.current?.flyTo({
@@ -345,7 +315,7 @@ export default function MapComponent({ onSpotClick, selectedSpot, isAddingSpotMo
                     color: '#242B4B',
                     'horizon-blend': 0.1
                 }}
-                terrain={terrainEnabled ? { source: 'mapbox-dem', exaggeration: 1.5 } : undefined}
+                // Pas de relief 3D : le style satellite-streets-v12 ne fournit aucune source DEM (Phase 3, 03-02)
             >
                 <GeolocateControl position="bottom-right" style={{ marginBottom: '10px' }} />
                 <NavigationControl position="bottom-right" style={{ marginBottom: '130px' }} />
