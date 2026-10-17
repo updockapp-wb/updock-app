@@ -93,6 +93,6 @@ npx cap open android
 ---
 
 ## Version actuelle
-- `versionCode` : **5**
-- `versionName` : **1.1.3**
-- Prochain déploiement → `versionCode 6`, `versionName "1.1.4"` (ou le numéro de ta prochaine version)
+- `versionCode` : **9**
+- `versionName` : **1.3.0**
+- Prochain déploiement → `versionCode 10`, `versionName "1.3.1"` (ou le numéro de ta prochaine version)

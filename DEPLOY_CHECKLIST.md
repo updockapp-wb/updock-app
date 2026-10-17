@@ -19,4 +19,4 @@ Vercel redéploie automatiquement → https://updock-app.vercel.app
 
 ---
 
-## Version actuelle : 1.1.3 (versionCode 5)
+## Version actuelle : 1.3.0 (versionCode 9)
