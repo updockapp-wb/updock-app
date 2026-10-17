@@ -13,7 +13,11 @@ Protocole :
 | Mesure | Build (hash) | map-load médiane (ms) | map-idle médiane (ms) | Ressenti zoom/pan (utilisateur) | Remarque |
 |--------|--------------|-----------------------|-----------------------|---------------------------------|----------|
 | Avant  | 4ed55e0      | 949                   | 4459                  | fluide (« ça me paraît bien, même plus rapide qu'avant ») | map-idle bruts : 4769 / 949 / 4459 ms (map-load bruts : 1109 / 949 / 815 ms). Au lancement 2, idle est survenu dès le load (949 ms). Globe, fog et relief actifs. |
-| Après  |              |                       |                       |                                 |          |
+| Après  | d72c2b9      | 825                   | 4468                  |                                 | map-idle bruts : 637 / 4505 / 4468 ms (map-load bruts : 637 / 863 / 825 ms). Au lancement 1, idle est survenu dès le load (637 ms). terrain-on bruts : 5345 / 4505 / 4468 ms (médiane 4505), chaque fois avec « source mapbox-dem absente du style ». Relief différé + `fadeDuration={0}`. |
+
+Constat 03-02 (relief) : le style `mapbox://styles/mapbox/satellite-streets-v12` ne déclare aucune source `mapbox-dem` (sources : `mapbox-satellite`, `composite` ; pas de `terrain` dans le style) et le code n'ajoute aucune source DEM. Or react-map-gl 7.1.7 n'appelle `map.setTerrain` que si `map.getSource(terrain.source)` existe. Le relief 3D n'a donc jamais été affiché, y compris dans la mesure Avant (la mention « relief actif » de la ligne Avant est inexacte). Le log `terrain-on` le confirme sur l'iPhone aux 3 lancements. Différer le relief ne change rien au rendu ni au coût de démarrage.
+
+Constat 03-02 (map-idle) : map-idle (~4,5 s) ne mesure pas le chargement de la carte mais la fin du `flyTo` vers la position de l'utilisateur (durée 3500 ms, lancé après la géolocalisation, juste après load). Quand l'idle tombe avant le début du `flyTo` (lancement 2 Avant, lancement 1 Après), map-idle = map-load. Avant et Après sont donc équivalents sur map-idle (4459 contre 4468 ms, écart dans le bruit) ; map-load est légèrement meilleur (949 contre 825 ms), sans cause attribuable au changement.
 
 ## 2. Cache des spots (FLUID-03)
 
@@ -26,6 +30,10 @@ Artefact signalé, hors cache : transition des clusters au zoom. Quand un cluste
 Cause probable : fondu par défaut (~300 ms) des couches symbol de mapbox-gl (`fadeDuration`), alors que les cercles changent instantanément. Correction prévue dans le plan 03-02 (`fadeDuration={0}` sur `<Map>`), à vérifier visuellement par l'utilisateur à la recette Après.
 
 ### Vérification après
+
+Lecture de `src/context/SpotsContext.tsx` : l'état initial de `spots` est lu depuis `updock_spots_cache` (affichage immédiat au relancement, repli sur les spots statiques). Aucune source de doublon : le cache stocke déjà la fusion spots statiques + lignes Supabase, et chaque fetch remplace entièrement le tableau. Le re-fetch sur login/logout (`useEffect([authLoading, userId])`, e7f38fd) ignore les réponses périmées et réécrit le cache, donc les spots en attente d'un compte disparaissent du cache après un logout (T-03-03).
+
+Aucun défaut observé à la baseline, pas de correction (D-07) : SpotsContext.tsx n'est pas modifié.
 
 ## 3. Release 1.3.0
 
