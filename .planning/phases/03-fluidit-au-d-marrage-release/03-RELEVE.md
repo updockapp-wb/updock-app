@@ -12,12 +12,16 @@ Protocole :
 
 | Mesure | Build (hash) | map-load médiane (ms) | map-idle médiane (ms) | Ressenti zoom/pan (utilisateur) | Remarque |
 |--------|--------------|-----------------------|-----------------------|---------------------------------|----------|
-| Avant  | 4ed55e0      | 949                   | 4459                  | fluide (« ça me paraît bien, même plus rapide qu'avant ») | map-idle bruts : 4769 / 949 / 4459 ms (map-load bruts : 1109 / 949 / 815 ms). Au lancement 2, idle est survenu dès le load (949 ms). Globe, fog et relief actifs. |
-| Après  | d72c2b9      | 825                   | 4468                  |                                 | map-idle bruts : 637 / 4505 / 4468 ms (map-load bruts : 637 / 863 / 825 ms). Au lancement 1, idle est survenu dès le load (637 ms). terrain-on bruts : 5345 / 4505 / 4468 ms (médiane 4505), chaque fois avec « source mapbox-dem absente du style ». Relief différé + `fadeDuration={0}`. |
+| Avant  | 4ed55e0      | 949                   | 4459                  | fluide (« ça me paraît bien, même plus rapide qu'avant ») | map-idle bruts : 4769 / 949 / 4459 ms (map-load bruts : 1109 / 949 / 815 ms). Au lancement 2, idle est survenu dès le load (949 ms). Globe et fog actifs ; aucun relief 3D affiché (pas de source DEM dans le style, voir constat ci-dessous). |
+| Après  | d72c2b9      | 825                   | 4468                  | fluide                          | map-idle bruts : 637 / 4505 / 4468 ms (map-load bruts : 637 / 863 / 825 ms). Au lancement 1, idle est survenu dès le load (637 ms). terrain-on bruts : 5345 / 4505 / 4468 ms (médiane 4505), chaque fois avec « source mapbox-dem absente du style ». Relief différé + `fadeDuration={0}`. Validé par l'utilisateur : fluide, clusters OK, rendu globe + brume identique, cache OK. Prop `terrain` retirée ensuite (option a, 32d9c75), sans effet sur le rendu ni sur les mesures. |
 
 Constat 03-02 (relief) : le style `mapbox://styles/mapbox/satellite-streets-v12` ne déclare aucune source `mapbox-dem` (sources : `mapbox-satellite`, `composite` ; pas de `terrain` dans le style) et le code n'ajoute aucune source DEM. Or react-map-gl 7.1.7 n'appelle `map.setTerrain` que si `map.getSource(terrain.source)` existe. Le relief 3D n'a donc jamais été affiché, y compris dans la mesure Avant (la mention « relief actif » de la ligne Avant est inexacte). Le log `terrain-on` le confirme sur l'iPhone aux 3 lancements. Différer le relief ne change rien au rendu ni au coût de démarrage.
 
+Décision relief (utilisateur, option a) : garder la carte sans relief. La prop `terrain` et toute la mécanique de différé (`TERRAIN_DELAY_MS`, état, timer, log `terrain-on`) sont retirées de `Map.tsx` (32d9c75). Le relief n'ayant jamais été rendu, ce retrait ne change ni le comportement ni les mesures : pas de nouvelle installation ni de nouveau relevé. mapbox-gl reste en ^2.x (D-06).
+
 Constat 03-02 (map-idle) : map-idle (~4,5 s) ne mesure pas le chargement de la carte mais la fin du `flyTo` vers la position de l'utilisateur (durée 3500 ms, lancé après la géolocalisation, juste après load). Quand l'idle tombe avant le début du `flyTo` (lancement 2 Avant, lancement 1 Après), map-idle = map-load. Avant et Après sont donc équivalents sur map-idle (4459 contre 4468 ms, écart dans le bruit) ; map-load est légèrement meilleur (949 contre 825 ms), sans cause attribuable au changement.
+
+**Verdict FLUID-04** : le critère chiffré « map-idle Après < Avant » n'est pas atteint (4468 contre 4459 ms, écart dans le bruit, map-idle étant dominé par le `flyTo` initial de 3500 ms et non par le chargement de la carte). Le levier relief était sans objet (aucun DEM). Le verdict repose donc sur le ressenti « fluide » Avant comme Après, sur map-load (825 contre 949 ms) et sur la validation visuelle de l'utilisateur (rendu globe + brume identique, clusters sans compteur résiduel grâce à `fadeDuration={0}`). L'utilisateur a validé ce résultat (« fluide, clusters OK, rendu OK, cache OK »). FLUID-04 est considéré comme satisfait sur cette base, pas sur la baisse chiffrée de map-idle.
 
 ## 2. Cache des spots (FLUID-03)
 
@@ -34,6 +38,8 @@ Cause probable : fondu par défaut (~300 ms) des couches symbol de mapbox-gl (`f
 Lecture de `src/context/SpotsContext.tsx` : l'état initial de `spots` est lu depuis `updock_spots_cache` (affichage immédiat au relancement, repli sur les spots statiques). Aucune source de doublon : le cache stocke déjà la fusion spots statiques + lignes Supabase, et chaque fetch remplace entièrement le tableau. Le re-fetch sur login/logout (`useEffect([authLoading, userId])`, e7f38fd) ignore les réponses périmées et réécrit le cache, donc les spots en attente d'un compte disparaissent du cache après un logout (T-03-03).
 
 Aucun défaut observé à la baseline, pas de correction (D-07) : SpotsContext.tsx n'est pas modifié.
+
+Validation utilisateur sur le build Après (d72c2b9) : spots affichés immédiatement au relancement, sans clignotement ni doublon ; login/logout OK. Rendu globe + brume identique à l'Avant. Clusters OK : le compteur de l'ancien cluster ne persiste plus à la division (`fadeDuration={0}` validé).
 
 ## 3. Release 1.3.0
 
