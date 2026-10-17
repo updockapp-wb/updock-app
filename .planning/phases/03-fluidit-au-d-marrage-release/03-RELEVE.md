@@ -43,4 +43,9 @@ Validation utilisateur sur le build Après (d72c2b9) : spots affichés immédiat
 
 ## 3. Release 1.3.0
 
-(rempli par le plan 03-03)
+### Dépendances, version et builds iOS (Task 1, 2026-10-17)
+
+- **Capacitor** : `@capacitor/core` 8.5.3, `@capacitor/ios` 8.5.3, `@capacitor/android` 8.5.3, `@capacitor/cli` 8.5.3 (avant : 8.0.0 / 8.0.0 / 8.0.0 / 8.2.0) ; `Podfile.lock` : `Capacitor (8.5.3)`, `CapacitorCordova (8.5.3)`. Plugins inchangés (app 8.0.1, geolocation 8.1.0, share 8.0.0, toast 8.0.0). `npm audit --json | grep -c GHSA-rvm3-566m-v7fv` = 0. Les autres alertes `npm audit` (dépendances transitives de l'outillage, ex. `ws`) sont hors périmètre : pas de `npm audit fix` global (D-11).
+- **Version** : `package.json` 1.3.0, iOS `MARKETING_VERSION = 1.3.0` / `CURRENT_PROJECT_VERSION = 8` (Debug et Release), Android `versionCode 9` / `versionName "1.3.0"` (D-10). Commit f24b5c2.
+- **Gates** : `npx tsc -b`, `npm run lint`, `npx knip --no-progress`, `npm run build` en code 0 ; `npx cap sync` OK (pod install) ; build iOS simulateur `** BUILD SUCCEEDED **`.
+- **iPhone** : build f24b5c2 installé par `scripts/install-device.sh` (Debug, signé) ; `devicectl device info apps` affiche Updock 1.3.0 (8). Le lancement automatique a échoué car l'iPhone était verrouillé (`Locked`), sans effet sur l'installation.
