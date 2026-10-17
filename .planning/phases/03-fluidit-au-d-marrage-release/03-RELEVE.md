@@ -69,3 +69,47 @@ Pas d'appareil Android : la réserve Android des Phases 1 et 2 est levée par la
 
 Information (non comparée à l'iPhone) : `[perf] map-load 16145ms`, `[perf] map-idle 16148ms` au premier lancement sur un émulateur fraîchement démarré (initialisation WebView et réseau à froid de l'émulateur).
 
+### Recette iPhone ciblée (Task 3, étape A, 2026-10-17, D-09)
+
+Build f24b5c2 (1.3.0 / 8), installé par `scripts/install-device.sh` (code applicatif identique au HEAD à pousser, seuls les fichiers `.planning/` diffèrent). Réponse de l'utilisateur : « recette OK ».
+
+| # | Point | Résultat |
+|---|-------|----------|
+| 1 | Carte : lancement à froid, carte et clusters, filtres, recherche (relief sans objet, retiré en 03-02) | OK |
+| 2 | Fiche spot : ouverture, photos, fermeture par glissement | OK |
+| 3 | Favoris : ajout puis retrait | OK |
+| 4 | Avis : liste affichée (Lac d'Aydat) | OK |
+| 5 | Ajout de spot : ouverture du formulaire | OK |
+| 6 | Profil : connexion, déconnexion, stats pays visibles jusqu'en bas | OK |
+| 7 | Langue : bascule FR/EN, textes traduits | OK |
+
+### Contrôles avant push (étape B, T-03-06, T-03-07, 2026-10-17)
+
+| Contrôle | Résultat |
+|----------|----------|
+| `git ls-files \| grep -cE "\.mcp\.json\|keystore\.properties\|\.jks$\|^audit/"` | 0 |
+| `.env` : `grep -c service_role .env` | 0 (fichier suivi depuis l'origine, uniquement les clés publiques `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`, `VITE_MAPBOX_TOKEN` ; non modifié par les commits à pousser) |
+| `.aab` / `.apk` suivis | 0 |
+| `.png` suivis | uniquement des ressources de l'app (`android/app/src/main/res/`, `ios/App/App/Assets.xcassets/`, `assets/`, `public/`) et des captures archivées de v1.2.0 ; aucun `.png`, `.aab`, `.apk`, `.jks` ajouté par les commits à pousser |
+| Diff `origin/main..main` | aucun JWT (`eyJ…`), aucun jeton `sbp_…` ; les mentions `service_role` et `PRIVATE KEY` sont du texte de documentation |
+| `git status --porcelain` | seulement `?? .mcp.json` et `?? audit/` (non suivis, non indexés) |
+
+Le push est fait manuellement par l'utilisateur (`git push origin main`), il déclenche Xcode Cloud et le redéploiement Vercel.
+
+Hash poussé : (à compléter après push)
+
+### Notes de version 1.3.0
+
+FR :
+
+> Nouveautés de la version 1.3.0 :
+> • Carte plus fluide au démarrage et clusters plus nets au zoom.
+> • Retrait des sessions et des notifications, pour une app plus simple et centrée sur les spots.
+> • Corrections de bugs et mises à jour de sécurité.
+
+EN :
+
+> What's new in version 1.3.0:
+> • Smoother map at startup and cleaner clusters when zooming.
+> • Sessions and notifications have been removed to keep the app simple and focused on spots.
+> • Bug fixes and security updates.
