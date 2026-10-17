@@ -27,9 +27,9 @@
 ### Fluidité au démarrage (FLUID)
 
 - [x] **FLUID-01**: Une mesure chiffrée du démarrage et de la fluidité de la carte (temps jusqu'à carte interactive, saccades au zoom/pan dans les premières secondes) est établie sur iPhone et Android avant toute optimisation
-- [ ] **FLUID-02**: L'utilisateur peut zoomer et déplacer la carte sans lag perceptible juste après l'ouverture de l'app, sur iPhone et Android
-- [ ] **FLUID-03**: Au relancement de l'app, les spots s'affichent immédiatement depuis un cache local, puis se mettent à jour en arrière-plan
-- [ ] **FLUID-04**: La mesure après optimisation est meilleure que la baseline FLUID-01 sur chaque indicateur, et l'apparence de la carte reste jugée acceptable (relief/globe conservés, différés ou retirés selon le compromis retenu)
+- [x] **FLUID-02**: L'utilisateur peut zoomer et déplacer la carte sans lag perceptible juste après l'ouverture de l'app, sur iPhone et Android
+- [x] **FLUID-03**: Au relancement de l'app, les spots s'affichent immédiatement depuis un cache local, puis se mettent à jour en arrière-plan
+- [x] **FLUID-04**: La mesure après optimisation est meilleure que la baseline FLUID-01 sur chaque indicateur, et l'apparence de la carte reste jugée acceptable (relief/globe conservés, différés ou retirés selon le compromis retenu)
 
 ### Release (REL)
 
@@ -65,9 +65,9 @@
 | REVIEW-04 | Phase 2 | Complete |
 | REVIEW-05 | Phase 2 | Complete |
 | FLUID-01 | Phase 3 | Complete |
-| FLUID-02 | Phase 3 | Pending |
-| FLUID-03 | Phase 3 | Pending |
-| FLUID-04 | Phase 3 | Pending |
+| FLUID-02 | Phase 3 | Complete |
+| FLUID-03 | Phase 3 | Complete |
+| FLUID-04 | Phase 3 | Complete |
 | REL-01 | Phase 3 | Pending |
 
 ---

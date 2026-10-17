@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
 status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-10-15T21:30:02.088Z"
-last_activity: 2026-10-15
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-10-17T14:27:31.267Z"
+last_activity: 2026-10-17
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 16
-  completed_plans: 14
+  completed_plans: 15
   percent: 67
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-10-10)
 ## Current Position
 
 Phase: 03 (fluidit-au-d-marrage-release) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
-Last activity: 2026-10-15
+Last activity: 2026-10-17
 
-Progress: [█████████░] 88%
+Progress: [█████████░] 94%
 
 ## Performance Metrics
 
@@ -60,6 +60,7 @@ Progress: [█████████░] 88%
 | Phase 02 P08 | 12 min | 3 tasks | 13 files |
 | Phase 02 P09 | 16min | 3 tasks | 5 files |
 | Phase 03 P01 | 30 min | 3 tasks | 2 files |
+| Phase 03 P02 | ~15 min | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -93,6 +94,8 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 - [Phase 02]: 02-09 : recette Phase 2 passed sur iPhone (réserve Android) ; écart préexistant É1 (bas de la liste des stats pays caché par la NavBar) corrigé en 104d376 ; db5ebe0 conservé (pas de régression F1/F3/V1)
 - [Phase 03]: 03-01 : baseline Avant (4ed55e0, globe+fog+relief) map-load 949 ms, map-idle 4459 ms, ressenti fluide, cache OK
 - [Phase 03]: 03-01 : artefact de fondu des compteurs de clusters au zoom (fadeDuration mapbox) à corriger en 03-02 par fadeDuration={0}
+- [Phase 03]: 03-02 : pas de relief 3D (option a, utilisateur) — le style satellite-streets-v12 n'a aucune source mapbox-dem, prop terrain et différé retirés
+- [Phase 03]: 03-02 : FLUID-04 validé sur ressenti fluide + map-load + validation visuelle ; map-idle inchangé (dominé par le flyTo initial de 3500 ms)
 
 ### Pending Todos
 
@@ -130,6 +133,6 @@ Voir `.planning/todos/` :
 
 ## Session Continuity
 
-Last session: 2026-10-15T21:30:02.084Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-10-17T14:27:15.008Z
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None

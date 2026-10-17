@@ -111,7 +111,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-02-PLAN.md — Relief 3D différé (globe conservé), vérification du cache, mesure Après et validation utilisateur (FLUID-02..04)
+- [x] 03-02-PLAN.md — Relief 3D différé (globe conservé), vérification du cache, mesure Après et validation utilisateur (FLUID-02..04)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
@@ -128,4 +128,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
 | 2. Review complète du code | 9/9 | Complete   | 2026-10-15 |
-| 3. Fluidité au démarrage & release | 1/3 | In Progress|  |
+| 3. Fluidité au démarrage & release | 2/3 | In Progress|  |
