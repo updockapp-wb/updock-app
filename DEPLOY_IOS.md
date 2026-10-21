@@ -3,7 +3,7 @@
 > Nécessite un Mac avec Xcode installé et un compte Apple Developer actif.
 > Fais ces étapes dans l'ordre. Ne saute rien.
 >
-> **Publication habituelle : Xcode Cloud.** Un push sur `main` déclenche le workflow Xcode Cloud (`ci_scripts/ci_post_clone.sh` : `npm ci`, build web, `cap sync ios`, `pod install`), qui construit l'app et l'envoie sur App Store Connect ; il reste à faire l'étape 9. Les étapes 4 à 8 (archive manuelle dans Xcode) sont le recours si Xcode Cloud échoue.
+> **Publication habituelle : Xcode Cloud.** Un push sur `main` déclenche le workflow Xcode Cloud (`ios/App/ci_scripts/ci_post_clone.sh`, à garder à côté de `App.xcworkspace` sinon Xcode Cloud l’ignore : `npm ci`, build web, `cap sync ios`, `pod install`), qui construit l'app et l'envoie sur App Store Connect ; il reste à faire l'étape 9. Les étapes 4 à 8 (archive manuelle dans Xcode) sont le recours si Xcode Cloud échoue.
 
 ---
 
