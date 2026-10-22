@@ -96,7 +96,27 @@ Build f24b5c2 (1.3.0 / 8), installé par `scripts/install-device.sh` (code appli
 
 Le push est fait manuellement par l'utilisateur (`git push origin main`), il déclenche Xcode Cloud et le redéploiement Vercel.
 
-Hash poussé : (à compléter après push)
+### Push et builds Xcode Cloud (étape B, 2026-10-21)
+
+- **Push 1** : 45935de poussé sur `origin/main` par l'utilisateur le 2026-10-21 à 17:42. La première tentative a échoué en 403 : le compte `gh` actif était `walliasse`. L'utilisateur a basculé avec `gh auth switch -u updockapp-wb`, puis a relancé le push.
+- **Build Xcode Cloud 8 (45935de) : échec**. Erreur : `Unable to open base configuration reference file '/Volumes/workspace/repository/ios/App/Pods/Target Support Files/Pods-App/Pods-App.release.xcconfig'`. Cause : Xcode Cloud n'exécute que le dossier `ci_scripts/` placé à côté du `.xcodeproj` / `.xcworkspace` (ici `ios/App/`). Le script était à la racine du dépôt et a donc été ignoré : ni `npm ci`, ni build web, ni `cap sync`, ni `pod install`. 7bbefad (septembre) avait échoué de la même façon, le script n'avait donc jamais servi.
+- **Correctif 32f2672** : `git mv ci_scripts/ci_post_clone.sh ios/App/ci_scripts/ci_post_clone.sh` (bit exécutable conservé) et mise à jour de DEPLOY_IOS.md. Le code applicatif n'a pas changé.
+- **Push 2** : 32f2672 poussé le 2026-10-21 à 18:12:59.
+- **Build Xcode Cloud 9 (32f2672) : succès**. Archive terminée à 18:24, 0 erreur, 9 avertissements. Build 10, un doublon lancé à la main, a été annulé par l'utilisateur.
+- Le délai entre le push et le déclenchement de Xcode Cloud a été de plusieurs minutes.
+
+Hash poussé et publié : **32f2672**. Son code applicatif est identique au build recetté f24b5c2 : depuis f24b5c2, seuls `.planning/`, DEPLOY_IOS.md et l'emplacement de `ci_post_clone.sh` ont changé.
+
+### Soumissions store (étape C, 2026-10-22)
+
+Réponse de l'utilisateur : « soumis 9 ».
+
+| Store | Build | Statut | Date |
+|-------|-------|--------|------|
+| App Store | 1.3.0, build Xcode Cloud 9 (32f2672) | soumis (en review) | 2026-10-22 |
+| Play Store | 1.3.0, `app-release.aab` versionCode 9 (construit depuis f24b5c2), piste Production, notes FR/EN | soumis | 2026-10-22 |
+
+Le numéro de build Xcode Cloud (9) ne correspond pas à `CURRENT_PROJECT_VERSION = 8` dans le projet. C'est normal : Xcode Cloud attribue ses propres numéros de build.
 
 ### Notes de version 1.3.0
 
