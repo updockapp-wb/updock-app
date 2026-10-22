@@ -115,7 +115,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 03-03-PLAN.md — Capacitor 8.5.3, version 1.3.0, bundle Android + émulateur, recette iPhone, publication App Store / Play Store (REL-01)
+- [x] 03-03-PLAN.md — Capacitor 8.5.3, version 1.3.0, bundle Android + émulateur, recette iPhone, publication App Store / Play Store (REL-01)
 
 **Contexte (pistes, non prescriptives) :** suspects du lag — projection globe + terrain 3D (`mapbox-dem`, exaggeration 1.5) sur mapbox-gl v2 dans la WebView Capacitor, et chargement initial des données. Leviers possibles — terrain différé ou désactivé sur mobile, cache local des spots, montée vers mapbox-gl v3. Le choix se fait **après** la baseline FLUID-01. Phase candidate à une recherche ciblée (impact du terrain/globe en WebView, coût/risque de la migration mapbox-gl v3).
 
@@ -128,4 +128,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Retrait des Sessions & des notifications push | 4/4 | In Progress|  |
 | 2. Review complète du code | 9/9 | Complete   | 2026-10-15 |
-| 3. Fluidité au démarrage & release | 2/3 | In Progress|  |
+| 3. Fluidité au démarrage & release | 3/3 | In Progress|  |

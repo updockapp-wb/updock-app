@@ -33,7 +33,7 @@
 
 ### Release (REL)
 
-- [ ] **REL-01**: Une nouvelle version est publiée sur l'App Store et le Play Store, après une recette de non-régression complète sur les deux OS
+- [x] **REL-01**: Une nouvelle version est publiée sur l'App Store et le Play Store, après une recette de non-régression complète sur les deux OS
 
 ## Future Requirements (hors v1.3.0)
 
@@ -68,7 +68,7 @@
 | FLUID-02 | Phase 3 | Complete |
 | FLUID-03 | Phase 3 | Complete |
 | FLUID-04 | Phase 3 | Complete |
-| REL-01 | Phase 3 | Pending |
+| REL-01 | Phase 3 | Complete |
 
 ---
 *Requirements defined: 2026-10-10*

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.3.0
 milestone_name: Nettoyage & Fluidité
-status: executing
-stopped_at: Completed 03-02-PLAN.md
-last_updated: "2026-10-17T14:27:31.267Z"
-last_activity: 2026-10-17
+status: verifying
+stopped_at: Completed 03-03-PLAN.md
+last_updated: "2026-10-22T05:45:26.691Z"
+last_activity: 2026-10-22
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 16
-  completed_plans: 15
-  percent: 67
+  completed_plans: 16
+  percent: 100
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-10-10)
 
 ## Current Position
 
-Phase: 03 (fluidit-au-d-marrage-release) — EXECUTING
+Phase: 03 (fluidit-au-d-marrage-release) — VERIFYING
 Plan: 3 of 3
-Status: Ready to execute
-Last activity: 2026-10-17
+Status: 3/3 plans exécutés — vérification de phase à faire
+Last activity: 2026-10-22
 
-Progress: [█████████░] 94%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Progress: [█████████░] 94%
 | Phase 02 P09 | 16min | 3 tasks | 5 files |
 | Phase 03 P01 | 30 min | 3 tasks | 2 files |
 | Phase 03 P02 | ~15 min | 3 tasks | 2 files |
+| Phase 03 P03 | ~5 j | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -96,6 +97,8 @@ Décisions complètes dans PROJECT.md (Key Decisions). Récentes affectant le tr
 - [Phase 03]: 03-01 : artefact de fondu des compteurs de clusters au zoom (fadeDuration mapbox) à corriger en 03-02 par fadeDuration={0}
 - [Phase 03]: 03-02 : pas de relief 3D (option a, utilisateur) — le style satellite-streets-v12 n'a aucune source mapbox-dem, prop terrain et différé retirés
 - [Phase 03]: 03-02 : FLUID-04 validé sur ressenti fluide + map-load + validation visuelle ; map-idle inchangé (dominé par le flyTo initial de 3500 ms)
+- [Phase 03]: 03-03 : Capacitor 8.5.3 (GHSA-rvm3-566m-v7fv corrigé) ; 1.3.0 soumise App Store (Xcode Cloud build 9, 32f2672) et Play Store (versionCode 9) le 2026-10-22
+- [Phase 03]: 03-03 : ci_post_clone.sh déplacé dans ios/App/ci_scripts/ (Xcode Cloud l'ignorait à la racine depuis toujours)
 
 ### Pending Todos
 
@@ -133,6 +136,6 @@ Voir `.planning/todos/` :
 
 ## Session Continuity
 
-Last session: 2026-10-17T14:27:15.008Z
-Stopped at: Completed 03-02-PLAN.md
+Last session: 2026-10-22T05:45:15.029Z
+Stopped at: Completed 03-03-PLAN.md
 Resume file: None
