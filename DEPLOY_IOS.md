@@ -137,6 +137,6 @@ Dans l'Organizer :
 ---
 
 ## Version actuelle
-- Version : **1.3.0**
-- Build : **8**
-- Prochain déploiement → Version `1.3.1`, Build `9` (ou les numéros de ta prochaine version)
+- Version : **1.3.1**
+- Build : **11** (Xcode Cloud attribue ses propres numéros : vérifier le dernier build dans App Store Connect avant une archive manuelle)
+- Prochain déploiement → Version `1.3.2`, Build supérieur au dernier build visible dans App Store Connect
